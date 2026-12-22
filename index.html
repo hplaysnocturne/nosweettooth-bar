@@ -1,0 +1,4446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#151958">
+  <meta name="description" content="推開玻璃門，探索像素甜點店，收集陳育律《神不吃甜點吧》的 48 張散文小卡。">
+  <meta property="og:title" content="神不吃甜點Bar｜48 張散文小卡等你來收集">
+  <meta property="og:description" content="選一份甜點，遇見一段文字。歡迎來到《神不吃甜點吧》的像素甜點店。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=3">
+  <link rel="stylesheet" href="assets/utilities.css">
+  <title>神不吃甜點Bar｜《神不吃甜點吧》像素互動體驗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    .hidden {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'DotGothic16', 'Noto Sans TC', monospace, sans-serif;
+      background: radial-gradient(circle at 50% 18%, #262d8a 0%, #151958 45%, #090d36 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* 書封裝飾細線軌跡 */
+    .orbit-ring {
+      position: fixed;
+      border: 1px solid rgba(255, 190, 235, 0.2);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 2000s 像素畫布銳利渲染 */
+    canvas.pixel-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .smooth-book-cover {
+      image-rendering: auto !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* CRT 微光掃描線濾鏡 */
+    .scanline-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(8, 3, 26, 0.16) 50%,
+        rgba(8, 3, 26, 0.16)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* 2000s 華麗金屬雙層視窗 */
+    .y2k-window {
+      background: linear-gradient(180deg, rgba(28, 17, 74, 0.96) 0%, rgba(13, 8, 40, 0.98) 100%);
+      border: 2px solid #e2b8ff;
+      box-shadow:
+        0 0 0 2px #0d0529,
+        0 8px 24px rgba(4, 1, 16, 0.85),
+        inset 0 0 14px rgba(226, 184, 255, 0.18);
+      border-radius: 12px;
+    }
+
+    .y2k-window-pink {
+      background: linear-gradient(180deg, rgba(46, 20, 92, 0.96) 0%, rgba(18, 9, 52, 0.98) 100%);
+      border: 2.5px solid #ff9ed2;
+      box-shadow:
+        0 0 0 2px #12062e,
+        0 10px 32px rgba(4, 1, 18, 0.9),
+        inset 0 0 18px rgba(255, 158, 210, 0.25);
+      border-radius: 14px;
+    }
+
+    /* 直式手機最佳化：緊湊高精細正方形插畫按鈕 */
+    .choice-square-btn {
+      position: relative;
+      background: linear-gradient(180deg, rgba(38, 22, 92, 0.96) 0%, rgba(19, 11, 54, 0.99) 100%);
+      border: 2px solid #e5b8ff;
+      box-shadow:
+        0 0 0 1.5px #0b0424,
+        0 4px 10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px;
+      cursor: pointer;
+      overflow: hidden;
+      aspect-ratio: 1 / 1.02;
+    }
+
+    .choice-square-btn:hover {
+      transform: translateY(-2px);
+      border-color: #00f0ff;
+      background: linear-gradient(180deg, rgba(64, 28, 128, 0.98) 0%, rgba(28, 16, 78, 1) 100%);
+      box-shadow:
+        0 0 0 1.5px #160838,
+        0 0 14px rgba(0, 240, 255, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .choice-square-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .choice-letter-badge {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      z-index: 10;
+      width: 19px;
+      height: 19px;
+      background: linear-gradient(180deg, #ff5eb3 0%, #c9186b 100%);
+      border: 1.5px solid #ffffff;
+      border-radius: 5px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .choice-icon-wrap {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px;
+    }
+
+    .choice-icon-canvas {
+      width: 78%;
+      height: 78%;
+      max-width: 68px;
+      max-height: 68px;
+      object-fit: contain;
+    }
+
+    .choice-label-bar {
+      width: 100%;
+      background: rgba(14, 7, 38, 0.96);
+      border: 1px solid rgba(226, 184, 255, 0.45);
+      border-radius: 5px;
+      padding: 2px 3px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .choice-label-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* 遊戲按鈕樣式 */
+    .pixel-btn-primary {
+      background: linear-gradient(180deg, #ff5eb3 0%, #b81460 100%);
+      border: 1.5px solid #ffe0f0;
+      box-shadow: 0 2px 0 #4a0e2e, 0 4px 10px rgba(255, 77, 166, 0.45);
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+    .pixel-btn-primary:hover { filter: brightness(1.12); }
+    .pixel-btn-primary:active { transform: translateY(2px); box-shadow: 0 0 0 #4a0e2e; }
+
+    .pixel-btn-secondary {
+      background: linear-gradient(180deg, #361c7d 0%, #190c47 100%);
+      border: 1.5px solid #00f0ff;
+      box-shadow: 0 2px 0 #0d0526, 0 4px 10px rgba(0, 240, 255, 0.25);
+      border-radius: 8px;
+      color: #f3dcff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+    .pixel-btn-secondary:hover { border-color: #ff9ed2; color: #ffffff; }
+    .pixel-btn-secondary:active { transform: translateY(2px); box-shadow: 0 0 0 #0d0526; }
+
+    /* 手機直式優先：主場景視窗 */
+    .top-scene-viewport {
+      position: relative;
+      width: 100%;
+      flex: 1 1 0%;
+      min-height: 230px;
+      background: #0e0729;
+      border: 2.5px solid #00f0ff;
+      border-radius: 12px;
+      box-shadow:
+        0 0 0 2px #11062e,
+        inset 0 0 22px rgba(0, 240, 255, 0.25),
+        0 6px 20px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      touch-action: pan-x pinch-zoom;
+    }
+
+    /* 主畫面下方、對話框上方的左右移動拉桿區 */
+    .pan-slider-bar {
+      width: 100%;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(32, 16, 76, 0.96) 0%, rgba(16, 8, 44, 0.98) 100%);
+      border: 2px solid #d4b2ff;
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 客製化 2000s Y2K 霓虹拉桿 */
+    input[type="range"].y2k-range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: linear-gradient(90deg, #ff4da6 0%, #7c4dff 50%, #00f0ff 100%);
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    input[type="range"].y2k-range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 18px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #ff9ed2 55%, #d81b60 100%);
+      border: 2px solid #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.9), 0 2px 5px rgba(0, 0, 0, 0.8);
+      cursor: grab;
+      position: relative;
+      z-index: 20;
+    }
+
+    input[type="range"].y2k-range-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.08);
+    }
+
+    input[type="range"].y2k-range-slider::-moz-range-thumb {
+      width: 26px;
+      height: 18px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #ff9ed2 55%, #d81b60 100%);
+      border: 2px solid #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.9), 0 2px 5px rgba(0, 0, 0, 0.8);
+      cursor: grab;
+      position: relative;
+      z-index: 20;
+    }
+
+    /* 滑桿正中央回吧檯圓點按鈕 */
+    .slider-center-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #ffffff 25%, #00f0ff 70%, #7c4dff 100%);
+      border: 2px solid #ff4da6;
+      box-shadow: 0 0 8px #00f0ff, 0 0 12px rgba(255, 77, 166, 0.9);
+      cursor: pointer;
+      z-index: 15;
+      padding: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .slider-center-dot:hover {
+      transform: translate(-50%, -50%) scale(1.28);
+      box-shadow: 0 0 14px #ffffff, 0 0 18px #00f0ff;
+    }
+
+    /* 玻璃門滑開動畫 */
+    .glass-door-panel {
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .glass-doors-open .door-left {
+      transform: translateX(-102%);
+    }
+    .glass-doors-open .door-right {
+      transform: translateX(102%);
+    }
+
+    /* 場景內互動浮標 */
+    .world-hotspot-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(18, 9, 48, 0.94);
+      border: 1.5px solid #00f0ff;
+      color: #00f0ff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+      animation: hotspotFloat 1.8s infinite ease-in-out;
+      z-index: 26;
+    }
+    @keyframes hotspotFloat {
+      0%, 100% { transform: translate(-50%, -100%) translateY(0); }
+      50% { transform: translate(-50%, -100%) translateY(-4px); }
+    }
+
+    /* 貓咪、點唱機與物件彈出氣泡（防遮擋、最高層級、可自動換行） */
+    .cat-reaction-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: linear-gradient(180deg, rgba(36, 16, 82, 0.98) 0%, rgba(16, 7, 42, 0.99) 100%);
+      border: 2px solid #ff85c1;
+      box-shadow:
+        0 0 0 2px #0d0526,
+        0 6px 20px rgba(0, 0, 0, 0.85),
+        0 0 14px rgba(0, 240, 255, 0.55);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      max-width: 250px;
+      width: max-content;
+      text-align: center;
+      pointer-events: none;
+      z-index: 49;
+    }
+
+    /* 下半部固定大小問答面板（從進場到所有狀態皆維持完全相同高度，絕不變大變小） */
+    .bottom-interaction-deck {
+      width: 100%;
+      height: 160px;
+      min-height: 160px;
+      max-height: 160px;
+      flex: 0 0 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .qa-deck-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(40, 18, 88, 0.97) 0%, rgba(16, 8, 44, 0.99) 100%);
+      border: 2px solid #ff85c1;
+      box-shadow:
+        0 0 0 2px #0d0526,
+        0 6px 20px rgba(0, 0, 0, 0.85),
+        inset 0 0 16px rgba(255, 133, 193, 0.22);
+      border-radius: 12px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .question-banner {
+      background: linear-gradient(90deg, #120730 0%, #1f0d4d 50%, #120730 100%);
+      border: 1.5px solid #00f0ff;
+      box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.22);
+      border-radius: 8px;
+      padding: 4px 10px;
+      text-align: center;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .question-banner p {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+
+    #choices-grid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .choice-square-btn {
+      aspect-ratio: auto !important;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* 單句話模式時，對話框底部的風騷彩虹霓虹流光線條裝飾 */
+    @keyframes rainbowFlowAnim {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes rainbowWavePulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.92; }
+      50% { transform: scaleY(1.18); opacity: 1; }
+    }
+
+    .flamboyant-rainbow-stage {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: radial-gradient(ellipse at center, rgba(62, 24, 118, 0.65) 0%, rgba(14, 6, 38, 0.92) 100%);
+      border: 1px solid rgba(226, 184, 255, 0.38);
+      border-radius: 8px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rainbow-neon-line {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #ff2a85,
+        #ff9e00,
+        #ffef3b,
+        #00f59b,
+        #00f0ff,
+        #8c52ff,
+        #ff4da6,
+        #ff2a85
+      );
+      background-size: 200% 100%;
+      animation: rainbowFlowAnim 2.6s linear infinite, rainbowWavePulse 1.6s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(255, 77, 166, 0.75), 0 0 14px rgba(0, 240, 255, 0.55);
+    }
+
+    .rainbow-neon-line.line-2 {
+      width: 86%;
+      height: 4px;
+      animation-direction: reverse;
+      animation-duration: 3.2s;
+      opacity: 0.9;
+    }
+
+    .rainbow-neon-line.line-3 {
+      width: 68%;
+      height: 3px;
+      animation-duration: 2.1s;
+      opacity: 0.85;
+    }
+
+    .rainbow-sparkle-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: #ff9ed2;
+      text-shadow: 0 0 8px #00f0ff;
+    }
+
+    /* 彈窗遮罩 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 3, 24, 0.88);
+      backdrop-filter: blur(4px);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .close-icon-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      background: #31166b;
+      border: 1.5px solid #ff85c1;
+      border-radius: 50%;
+      color: #ff9ed2;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .close-icon-btn:hover { background: #ff4da6; color: #ffffff; }
+
+    /* 紙張質感小卡片 */
+    .literary-card {
+      background: linear-gradient(155deg, #fff8fc 0%, #f4eaff 55%, #e8f5ff 100%);
+      color: #1a103d;
+      border: 2px solid #ff85c1;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.75);
+      border-radius: 10px;
+      user-select: text;
+    }
+
+    .serif-quote {
+      font-family: 'Noto Serif TC', serif;
+      line-height: 1.8;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(16,8,42,0.3); border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #ff4da6; border-radius: 4px; }
+
+    /* 主機框以明確的四列排列，場景、移動列、問答面板互不擠壓。 */
+    html { height: 100%; background: #090d36; }
+    #bar-page {
+      height: 100vh;
+      height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      overscroll-behavior: none;
+    }
+    #app-shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) 64px 184px;
+      min-height: 0;
+      isolation: isolate;
+      overflow: visible;
+    }
+    #app-shell > * { min-width: 0; }
+    .top-scene-viewport { min-height: 0; touch-action: pan-y pinch-zoom; }
+    #shop-scene-canvas { width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; }
+    #shop-scene-canvas:active { cursor: grabbing; }
+    .pan-slider-bar { height: 100%; min-width: 0; padding: 3px 6px; gap: 8px; }
+    .nav-pan-button { width: 36px; min-height: 44px; padding: 0; }
+    .slider-labels { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
+    .slider-edge-label { font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slider-edge-label:last-child { text-align: right; }
+    #slider-zone-label {
+      color: #fff; font-size: 12px; font-weight: 900; line-height: 1.3; white-space: nowrap;
+      padding: 3px 7px; border-radius: 6px; border: 1px solid #ff85c1;
+      background: linear-gradient(100deg, #622078, #302071);
+      text-shadow: 0 0 6px #ff4da6; box-shadow: 0 0 9px #ff4da640;
+    }
+    .slider-control { min-width: 0; flex: 1; }
+    .slider-track { display: flex; align-items: center; height: 28px; }
+    input[type="range"].y2k-range-slider {
+      height: 32px;
+      margin: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      touch-action: pan-y pinch-zoom;
+    }
+    input[type="range"].y2k-range-slider::-webkit-slider-runnable-track {
+      height: 10px;
+      background: linear-gradient(90deg, #ff4da6, #7c4dff, #00f0ff);
+      border: 1px solid #fff;
+      border-radius: 999px;
+    }
+    input[type="range"].y2k-range-slider::-webkit-slider-thumb { height: 24px; width: 30px; margin-top: -8px; }
+    input[type="range"].y2k-range-slider::-moz-range-track {
+      height: 8px;
+      background: linear-gradient(90deg, #ff4da6, #7c4dff, #00f0ff);
+      border: 1px solid #fff;
+      border-radius: 999px;
+    }
+    input[type="range"].y2k-range-slider::-moz-range-thumb { height: 20px; width: 26px; }
+    .bottom-interaction-deck { height: 100%; min-height: 0; max-height: none; }
+    .qa-deck-inner { gap: 7px; padding: 7px 8px; }
+    .question-banner { height: 46px; min-height: 46px; max-height: none; padding: 4px 6px; }
+    .question-banner p { font-size: 12px; line-height: 1.4; }
+    .choice-label-text { font-size: 11px; line-height: 1.35; -webkit-line-clamp: 3; }
+    .choice-icon-canvas { width: auto; height: 100%; max-width: 58px; max-height: 58px; }
+    .choice-label-bar { padding: 3px 2px; }
+    #app-shell header button { min-height: 36px; }
+    .close-icon-btn { width: 36px; height: 36px; }
+    #collection-modal h3 { padding-right: 30px; }
+    .world-hotspot-tag { max-width: calc(100% - 16px); white-space: normal; text-align: center; }
+    .modal-backdrop { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+    .modal-backdrop > div { max-height: calc(100dvh - 36px); }
+    .collection-card {
+      flex: 0 0 164px; flex-direction: column; align-items: center; justify-content: flex-start;
+      min-height: 180px; padding: 14px 10px; gap: 10px; text-align: center; scroll-snap-align: start;
+    }
+    .collection-card canvas { width: 56px; height: 56px; }
+    .collection-card > div { flex: 0 0 auto; width: 100%; }
+    .collection-card > div > div:first-child { min-height: 30px; line-height: 1.5; }
+    .collection-card .truncate { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }
+    .collection-progress-note { margin: 4px 0 12px; color: #d4b2ff; font-size: 11px; line-height: 1.5; }
+    .card-excerpt-frame { min-height: 96px; display: flex; align-items: center; padding: 8px 0 16px; }
+    #card-excerpt-text { width: 100%; margin-bottom: 0; }
+    .book-info-layout {
+      display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+      align-items: center; gap: 14px; padding: 12px;
+    }
+    .book-cover-wrap { min-width: 0; }
+    .book-cover-wrap img { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+    .book-info-copy { min-width: 0; font-size: 12px; line-height: 1.85; }
+    .book-shop { margin-bottom: 14px; }
+    .book-shop-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; margin-bottom: 5px; }
+    .book-shop-header h3 { color: #ff9ed2; font-size: .875rem; font-weight: 700; }
+    .book-shop-controls { display: flex; flex-shrink: 0; gap: 6px; }
+    .book-shop-controls button { min-width: 48px; min-height: 36px; padding: 4px 8px; font-size: .8125rem; }
+    .book-shop-controls button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+    #book-shop-links { touch-action: auto; }
+    .book-shop-link {
+      flex: 0 0 6.875rem; flex-direction: column; gap: 2px; min-height: 48px; padding: 5px 8px;
+      scroll-snap-align: start; font-size: .875rem; line-height: 1.25; text-align: center;
+    }
+    .book-shop-link small { color: #d4b2ff; font-size: .75rem; font-weight: 400; }
+    .book-modal-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
+    #loading-screen { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 35%, #282475, #090d36 75%); }
+    .loading-card { width: min(100%, 330px); padding: 28px 24px; text-align: center; }
+    .loading-cake { width: 74px; height: 74px; object-fit: contain; margin: 0 auto 14px; }
+    .loading-title { color: #ff9ed2; font-size: 20px; font-weight: 700; margin-bottom: 18px; }
+    #loading-stage { color: #e2b8ff; font-size: 12px; margin-top: 12px; min-height: 36px; }
+    .loading-track { height: 12px; padding: 2px; border: 1px solid #00f0ff; border-radius: 99px; background: #10082e; overflow: hidden; }
+    #loading-progress { width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff4da6, #00f0ff); transition: width .15s; }
+    .app-booting #app-shell { visibility: hidden; }
+    .cat-roster-head { color: #ff9ed2; font-size: 18px; font-weight: 700; padding-right: 35px; }
+    .cat-roster-intro { color: #d4b2ff; font-size: 12px; line-height: 1.7; margin: 8px 0 12px; }
+    .horizontal-shelf {
+      display: flex; flex-direction: row; align-items: stretch; gap: 10px; min-height: 0;
+      overflow-x: auto; overflow-y: hidden; padding: 4px 4px 12px;
+      scroll-snap-type: x proximity; scroll-padding-inline: 4px; overscroll-behavior-x: contain; touch-action: pan-x pinch-zoom;
+      scrollbar-width: thin; scrollbar-color: #ff4da6 #160c36;
+    }
+    .horizontal-shelf::-webkit-scrollbar { height: 7px; }
+    .shelf-modal { overflow: hidden; }
+    .shelf-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; flex-shrink: 0; }
+    .shelf-controls span { color: #d4b2ff; font-size: 11px; }
+    .shelf-arrow { width: 40px; min-height: 32px; }
+    .shelf-arrow:disabled { opacity: .35; cursor: default; box-shadow: none; }
+    .cat-roster-card { flex: 0 0 148px; scroll-snap-align: start; background: #180d3e; border: 1px solid #675294; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+    .cat-roster-card button { margin-top: auto; }
+    .cat-roster-card.met { border-color: #6ce6cf; background: #162b47; }
+    .cat-roster-name { color: #fff; font-size: 13px; font-weight: 700; }
+    .cat-roster-breed, .cat-roster-place { color: #d4b2ff; font-size: 10px; line-height: 1.5; }
+    .cat-roster-status { color: #c2b5db; font-size: 11px; margin: 2px 0; }
+    .cat-roster-card.met .cat-roster-status { color: #93f5df; }
+    .cat-roster-portrait { width: 76px; height: 54px; }
+    #cat-roster-progress { color: #93f5df; font-size: 12px; margin: 0 0 12px; }
+    @media (max-height: 500px) {
+      .shelf-modal { padding: 12px; }
+      .cat-roster-head { font-size: 16px; }
+      .cat-roster-intro { font-size: 11px; margin: 4px 0 6px; }
+      #cat-roster-progress { margin-bottom: 6px; }
+      .cat-roster-card { gap: 2px; padding: 6px 8px; }
+      .cat-roster-portrait { width: 54px; height: 38px; }
+      .collection-card { min-height: 140px; padding: 8px; gap: 6px; }
+      .collection-card canvas { width: 44px; height: 44px; }
+      .shelf-controls { padding-top: 6px; }
+    }
+    @media (max-width: 390px) {
+      .book-button-label { display: none; }
+      #app-shell header > div { gap: 4px; }
+      #app-shell header > div button { padding-left: 5px; padding-right: 5px; }
+    }
+    @media (max-width: 355px) {
+      .book-info-layout { gap: 10px; padding: 10px; }
+      .book-info-copy { font-size: 11px; }
+      #slider-zone-label { font-size: 11px; padding: 3px 5px; }
+    }
+    :focus-visible { outline: 3px solid #00f0ff; outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-height: 670px) and (orientation: portrait) {
+      #app-shell { grid-template-rows: auto minmax(0, 1fr) 60px 164px; }
+      .question-banner { height: 40px; min-height: 40px; }
+      .choice-icon-canvas { max-height: 43px; }
+    }
+    @media (max-width: 355px) {
+      #app-shell header { padding-left: 6px; padding-right: 6px; }
+      #app-shell h1 { font-size: 12px; letter-spacing: 0; }
+      #app-shell header button { padding-left: 5px; padding-right: 5px; }
+      #header-logo-icon { display: none; }
+      .choice-label-text { font-size: 10px; }
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #app-shell { max-width: 960px; grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); grid-template-rows: auto minmax(0, 1fr) 60px; }
+      #app-shell header { grid-column: 1 / -1; }
+      .top-scene-viewport { grid-column: 1; grid-row: 2; }
+      .pan-slider-bar { grid-column: 1; grid-row: 3; }
+      .bottom-interaction-deck { grid-column: 2; grid-row: 2 / 4; }
+      #choices-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: minmax(0, 1fr); }
+      .choice-label-text { -webkit-line-clamp: 2; }
+      .question-banner { min-height: 44px; height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rainbow-neon-line, .world-hotspot-tag { animation: none; }
+      .glass-door-panel, .choice-square-btn { transition-duration: 0.01ms; }
+    }
+  </style>
+</head>
+<body id="bar-page" class="app-booting w-full h-[100dvh] overflow-hidden flex flex-col items-center justify-center p-1.5 sm:p-2.5 relative">
+
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="loading-card y2k-window-pink">
+      <img src="assets/favicon-192.png" alt="" class="loading-cake" width="74" height="74">
+      <div class="loading-title">神不吃甜點Bar</div>
+      <div class="loading-track" role="progressbar" aria-label="甜點店載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-progress"></div></div>
+      <p id="loading-stage">正在為你準備今晚的甜點⋯⋯</p>
+    </div>
+  </div>
+
+  <!-- 書封裝飾細線軌跡 -->
+  <div class="orbit-ring" style="width: 440px; height: 180px; top: 4%; left: 50%; transform: translateX(-50%) rotate(-10deg);"></div>
+  <div class="orbit-ring" style="width: 480px; height: 200px; bottom: 5%; left: 50%; transform: translateX(-50%) rotate(8deg);"></div>
+
+  <!-- ================= 直式手機優先主機框 (Mobile Portrait-First Container) ================= -->
+  <div id="app-shell" class="w-full max-w-[460px] h-full max-h-[920px] flex flex-col gap-1.5 z-10 overflow-hidden" inert>
+
+    <!-- 1. 頂部精緻導覽列 -->
+    <header class="y2k-window px-2.5 py-1.5 w-full flex items-center justify-between flex-shrink-0 z-20">
+      <button type="button" class="flex items-center gap-1.5 cursor-pointer group" onclick="replayEntranceDoors()" title="重播開場" aria-label="神不吃甜點Bar：重播開場">
+        <div id="header-logo-icon" class="w-7 h-7 bg-[#1c0d45] border border-[#ff85c1] rounded flex items-center justify-center p-0.5 group-hover:scale-105 transition-transform">
+          <canvas width="28" height="28" class="pixel-canvas w-full h-full"></canvas>
+        </div>
+        <h1 class="text-sm sm:text-base font-bold text-[#ff9ed2] tracking-wider" style="text-shadow:0 2px 0 #10082e;">
+          神不吃甜點Bar
+        </h1>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button id="sfx-btn" type="button" onclick="toggleSFX()" class="pixel-btn-secondary px-2 py-1 text-xs" title="開關音樂與音效" aria-label="關閉音樂與音效" aria-pressed="true">
+          <span id="sfx-icon">🔊</span>
+        </button>
+
+        <button id="cat-roster-btn" type="button" onclick="openCatRosterModal()" class="pixel-btn-secondary px-2 py-1 text-xs" title="貓咪名冊：和全部8隻貓咪打招呼" aria-label="貓咪名冊">
+          <span>🐾</span><span id="cat-roster-count">0/8</span>
+        </button>
+
+        <button type="button" onclick="openCollectionModal()" class="pixel-btn-secondary px-2 py-1 text-xs" title="已收集的小卡 (共48張)">
+          <span>📜</span>
+          <span id="collection-count">0/48</span>
+        </button>
+
+        <button type="button" onclick="openBookModal()" class="pixel-btn-primary px-2.5 py-1 text-xs" title="《神不吃甜點吧》書訊">
+          <span>📖</span>
+          <span class="book-button-label">書訊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 上半部：2000s《明星志願》級華麗像素全景店面視窗 -->
+    <section class="top-scene-viewport" id="scene-viewport">
+      <canvas id="shop-scene-canvas" width="440" height="440" class="w-full h-full pixel-canvas" role="img" aria-label="像素甜點店全景；左右拖曳探索，點擊貓咪或物件收集小卡。"></canvas>
+      <div class="scanline-overlay"></div>
+
+      <!-- 開場雙扇 Y2K 華麗自動玻璃門 + 「神不吃甜點BAR」時代感標準字 Logo -->
+      <div id="entrance-doors-container" class="absolute inset-0 z-40 flex overflow-hidden">
+        <!-- 左扇華麗 Y2K 玻璃門 -->
+        <div class="glass-door-panel door-left w-1/2 h-full bg-[#140b3d]/88 backdrop-blur-[3px] border-r-2 border-[#00f0ff] relative flex flex-col justify-between p-2.5 select-none">
+          <div class="h-3 w-full bg-gradient-to-r from-[#ff4da6] via-[#e2b8ff] to-[#00f0ff] rounded border border-white/40"></div>
+          <div class="my-auto space-y-2 opacity-85 pointer-events-none pr-2.5 text-right">
+            <div class="text-[10px] text-[#00f0ff] tracking-widest">✦ 2000s PIXEL BAR</div>
+            <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#00f0ff] to-[#ff85c1]"></div>
+            <div class="text-xs text-[#ff9ed2] font-bold tracking-widest">🦋 神不吃甜點</div>
+            <div class="h-0.5 w-4/5 ml-auto bg-[#d4b2ff]"></div>
+          </div>
+          <!-- 發光水晶門把 -->
+          <div class="absolute right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-16 rounded-full bg-gradient-to-b from-[#ffffff] via-[#ff85c1] to-[#7c4dff] border border-white shadow-[0_0_12px_#ff85c1]"></div>
+          <div class="h-3 w-full bg-gradient-to-r from-[#ff4da6] via-[#e2b8ff] to-[#00f0ff] rounded border border-white/40"></div>
+        </div>
+
+        <!-- 右扇華麗 Y2K 玻璃門 -->
+        <div class="glass-door-panel door-right w-1/2 h-full bg-[#140b3d]/88 backdrop-blur-[3px] border-l-2 border-[#00f0ff] relative flex flex-col justify-between p-2.5 select-none">
+          <div class="h-3 w-full bg-gradient-to-l from-[#ff4da6] via-[#e2b8ff] to-[#00f0ff] rounded border border-white/40"></div>
+          <div class="my-auto space-y-2 opacity-85 pointer-events-none pl-2.5 text-left">
+            <div class="text-[10px] text-[#ff9ed2] tracking-widest">SWEET TOOTH ✦</div>
+            <div class="h-1 w-full bg-gradient-to-l from-transparent via-[#00f0ff] to-[#ff85c1]"></div>
+            <div class="text-xs text-[#00f0ff] font-bold tracking-widest">夜間營業中 ♥</div>
+            <div class="h-0.5 w-4/5 mr-auto bg-[#d4b2ff]"></div>
+          </div>
+          <!-- 發光水晶門把 -->
+          <div class="absolute left-1.5 top-1/2 -translate-y-1/2 w-2.5 h-16 rounded-full bg-gradient-to-b from-[#ffffff] via-[#ff85c1] to-[#7c4dff] border border-white shadow-[0_0_12px_#ff85c1]"></div>
+          <div class="h-3 w-full bg-gradient-to-l from-[#ff4da6] via-[#e2b8ff] to-[#00f0ff] rounded border border-white/40"></div>
+        </div>
+
+        <!-- 中央「神不吃甜點BAR」時代感標準字 Logo 視窗 -->
+        <div id="logo-title-screen" onclick="openGlassDoorsAndEnter()" class="absolute inset-0 z-50 flex flex-col items-center justify-center p-3 cursor-pointer transition-opacity duration-500">
+          <div class="y2k-window-pink p-3 sm:p-4 max-w-[380px] w-full flex flex-col items-center text-center">
+            <canvas id="intro-logo-canvas" width="360" height="132" class="w-full h-auto pixel-canvas mb-2.5 rounded"></canvas>
+            <button type="button" onclick="event.stopPropagation(); openGlassDoorsAndEnter();" class="pixel-btn-primary px-5 py-2 text-xs sm:text-sm tracking-wider">
+              <span>🚪</span>
+              <span>推開玻璃門進入店內</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 點唱機、虛構地圖、魔法城堡與店員重啟對話互動浮標 -->
+      <button id="jukebox-hotspot-tag" type="button" class="world-hotspot-tag hidden" onclick="cycleJukeboxMusic()">
+        💿 點唱機：曲1 播放中
+      </button>
+
+      <button id="map-hotspot-tag" type="button" class="world-hotspot-tag hidden" onclick="openFadingTaipeiMap()">
+        🗺️ 你記得地圖上的一切都要變淡的 ↗
+      </button>
+
+      <button id="castle-hotspot-tag" type="button" class="world-hotspot-tag hidden" onclick="openSpellClassroom()">
+        🏰 來上魔法課 ↗
+      </button>
+
+      <button id="clerk-restart-hotspot" type="button" class="world-hotspot-tag hidden" onclick="resumeDialogueFromClerks()">
+        💬 點擊櫃檯店員重啟點餐對話
+      </button>
+
+      <!-- 貓咪、點唱機與物件氣泡顯示層（最高層級 Z-48，防裁切） -->
+      <div id="cat-bubble-layer" style="position:absolute;inset:0;pointer-events:none;z-index:48;overflow:hidden;"></div>
+    </section>
+
+    <!-- 3. 主畫面下方、對話框上方：全景左右移動拉桿 (Pan Slider Bar) -->
+    <div class="pan-slider-bar" role="group" aria-label="左右探索甜點店">
+      <button type="button" onclick="panCameraBy(-260)" class="nav-pan-button pixel-btn-secondary text-xs flex-shrink-0" title="往左移動" aria-label="往左移動">◀</button>
+      <div class="slider-control flex flex-col min-w-0">
+        <div class="slider-labels text-[#e2b8ff] px-0.5">
+          <span class="slider-edge-label">🌙 窗邊座</span>
+          <span id="slider-zone-label">📍 中央吧檯</span>
+          <span class="slider-edge-label">書櫃/鋼琴 🎹</span>
+        </div>
+        <div class="slider-track relative w-full">
+          <input
+            id="scene-pan-slider"
+            type="range"
+            min="0"
+            max="2680"
+            value="1245"
+            class="y2k-range-slider"
+            aria-label="移動甜點店全景視角"
+            oninput="onSliderInput(this.value)"
+          >
+        </div>
+      </div>
+      <button type="button" onclick="panCameraBy(260)" class="nav-pan-button pixel-btn-secondary text-xs flex-shrink-0" title="往右移動" aria-label="往右移動">▶</button>
+    </div>
+    <!-- 4. 下半部：固定高度直式問答面板（進場、問答、單句回覆皆保持 100% 相同尺寸） -->
+    <section class="bottom-interaction-deck">
+      <!-- 狀態 A：開場進店前的提示（與問答框完全相同尺寸與結構，底部附風騷彩虹線條） -->
+      <div id="deck-intro-placeholder" class="qa-deck-inner">
+        <div class="question-banner">
+          <p>48 張散文小卡，等你來收集！</p>
+        </div>
+        <div class="flamboyant-rainbow-stage">
+          <div class="rainbow-sparkle-row">✦ ✧ ★ ✧ ✦</div>
+          <div class="rainbow-neon-line"></div>
+          <div class="rainbow-neon-line line-2"></div>
+          <div class="rainbow-neon-line line-3"></div>
+        </div>
+      </div>
+
+      <!-- 狀態 B：問句與正方形插畫按鈕面板（單句話時下方自動切換為風騷彩虹線條） -->
+      <div id="choices-panel" class="qa-deck-inner hidden">
+        <div class="question-banner">
+          <p id="dialogue-text" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <div id="choices-grid" class="grid gap-1.5"></div>
+        <div id="single-line-rainbow-box" class="flamboyant-rainbow-stage hidden">
+          <div class="rainbow-sparkle-row">✦ ✧ ★ ✧ ✦</div>
+          <div class="rainbow-neon-line"></div>
+          <div class="rainbow-neon-line line-2"></div>
+          <div class="rainbow-neon-line line-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= 結局覆蓋視窗：獨立「包裝/上菜等待動畫」與「獲得小卡片」 ================= -->
+  <div id="full-ending-overlay" class="hidden modal-backdrop" style="z-index:75;padding:12px;">
+    <!-- 階段 1：獨立顯示的「這邊幫您包裝一下喔！」或「久等了，為您送上餐點！」等待動畫 -->
+    <div id="packaging-panel" class="hidden y2k-window-pink p-6 max-w-[420px] w-full flex flex-col items-center text-center">
+      <canvas id="packaging-anim-canvas" width="96" height="96" class="pixel-canvas w-24 h-24 mb-3"></canvas>
+      <p id="packaging-title-text" class="text-lg sm:text-xl font-black text-[#ff9ed2] mb-1.5">
+        「這邊幫您包裝一下喔！」
+      </p>
+      <p id="packaging-sub-text" class="text-xs sm:text-sm text-[#e2b8ff] mb-4">
+        店員正為您繫上粉紫緞帶，並將一張小卡片放進紙袋⋯⋯
+      </p>
+      <div class="w-60 h-4 bg-[#11082e] border-2 border-[#00f0ff] p-0.5 rounded-lg overflow-hidden">
+        <div id="packaging-progress-bar" class="h-full w-0 bg-gradient-to-r from-[#ff4da6] via-[#00f0ff] to-[#d896ff] rounded transition-all duration-150"></div>
+      </div>
+    </div>
+
+    <!-- 階段 2：包裝完成後（或點擊物件直接觸發）才顯示的「餐點/物件 ＋ 散文摘句小卡」 -->
+    <div id="result-panel" class="hidden y2k-window-pink custom-scroll w-full max-w-[680px] max-h-[92dvh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-3.5 relative">
+      <!-- 頂部：紙袋/托盤 + 甜點圖示 -->
+      <div class="flex flex-col items-center text-center bg-[#10092e]/80 border border-[#00f0ff]/50 rounded-xl p-3.5">
+        <div class="flex items-center justify-center gap-4">
+          <div id="result-carrier-box" class="flex flex-col items-center">
+            <canvas id="result-bag-canvas" width="96" height="96" class="pixel-canvas w-16 h-16 bg-[#191046] border-2 border-[#e2b8ff] rounded-xl p-1"></canvas>
+            <span id="result-carrier-label" class="text-[11px] text-[#e2b8ff] mt-1">外帶紙袋</span>
+          </div>
+          <span id="result-plus-sign" class="text-2xl font-black text-[#00f0ff]">＋</span>
+          <div class="flex flex-col items-center">
+            <canvas id="result-dessert-canvas" width="96" height="96" class="pixel-canvas w-16 h-16 bg-[#191046] border-2 border-[#ff85c1] rounded-xl p-1"></canvas>
+            <span id="result-dessert-name" class="text-xs font-bold text-[#ff9ed2] mt-1"></span>
+          </div>
+        </div>
+        <p id="result-headline-text" class="hidden mt-2 mb-0 text-sm sm:text-base font-black text-white tracking-wider"></p>
+      </div>
+
+      <!-- 隨袋小卡本體 (S01 ~ S48 摘句) -->
+      <article class="literary-card p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-[#d4b2ff] pb-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span id="card-code-badge" class="bg-[#4a1c8c] text-white px-2.5 py-0.5 rounded text-xs font-bold tracking-wider">S01</span>
+              <span id="card-dessert-tag" class="text-xs text-[#5e358c] font-bold">搭配甜點：布朗尼</span>
+            </div>
+            <span class="text-[11px] text-[#8e5ec4] font-bold">神不吃甜點Bar・散文摘句</span>
+          </div>
+
+          <h2 id="card-essay-title" class="serif-quote text-lg sm:text-xl font-bold text-[#24134a] mb-2.5">〈神不吃甜點吧〉</h2>
+
+          <div class="card-excerpt-frame">
+            <blockquote id="card-excerpt-text" class="serif-quote custom-scroll text-sm sm:text-base text-[#2d1a54] whitespace-pre-line pl-3.5 border-l-4 border-[#e040fb] max-h-[210px] overflow-y-auto"></blockquote>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-[11px] text-[#6a4499] pt-2 border-t border-[#e5d1ff]">
+            <span>—— 摘自 陳育律《神不吃甜點吧》</span>
+            <button id="download-card-btn" type="button" onclick="downloadProseCardImage()" class="bg-[#4a1c8c] hover:bg-[#6a1b9a] text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer transition-colors">
+              💾 儲存散文小卡
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="openBookModal()" class="pixel-btn-primary py-2.5 px-3 text-xs sm:text-sm">
+          <span>📖</span>
+          <span>書訊</span>
+        </button>
+        <button type="button" onclick="closeCardOverlayAndContinue()" class="pixel-btn-secondary py-2.5 px-3 text-xs sm:text-sm">
+          <span>🚪</span>
+          <span id="return-btn-label">回到神不吃甜點 Bar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cat-roster-modal" class="hidden modal-backdrop">
+    <div class="shelf-modal y2k-window w-full max-w-[580px] max-h-[88dvh] p-4 relative flex flex-col">
+      <button type="button" onclick="closeCatRosterModal()" class="close-icon-btn" aria-label="關閉貓咪名冊">✕</button>
+      <h2 class="cat-roster-head">🐾 貓咪名冊</h2>
+      <p class="cat-roster-intro">店裡有 8 位貓咪夥伴，找到牠們，點一下打聲招呼吧！</p>
+      <p id="cat-roster-progress">已打招呼 0 / 8</p>
+      <div id="cat-roster-grid" class="horizontal-shelf custom-scroll" tabindex="0" role="region" aria-label="左右捲動貓咪名冊" onscroll="updateShelfNavigation('cat-roster-grid')"></div>
+      <div class="shelf-controls">
+        <button type="button" class="shelf-arrow pixel-btn-secondary" data-shelf="cat-roster-grid" data-direction="-1" onclick="scrollShelf('cat-roster-grid', -1)" aria-label="向左捲動貓咪名冊" disabled>◀</button>
+        <span>左右滑動查看貓咪</span>
+        <button type="button" class="shelf-arrow pixel-btn-secondary" data-shelf="cat-roster-grid" data-direction="1" onclick="scrollShelf('cat-roster-grid', 1)" aria-label="向右捲動貓咪名冊">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：全 48 張小卡收集冊 ================= -->
+  <div id="collection-modal" class="hidden modal-backdrop">
+    <div class="shelf-modal y2k-window max-w-[580px] w-full max-h-[88dvh] p-4 sm:p-5 relative flex flex-col">
+      <button type="button" onclick="closeCollectionModal()" class="close-icon-btn">✕</button>
+      <h3 class="text-base sm:text-lg font-bold text-[#ff9ed2] mb-1">📜 《神不吃甜點吧》全 48 張散文小卡收集冊</h3>
+      <p class="collection-progress-note">小卡進度會自動保存在目前的裝置與瀏覽器。</p>
+      <div id="collection-grid" class="horizontal-shelf custom-scroll" tabindex="0" role="region" aria-label="左右捲動散文小卡" onscroll="updateShelfNavigation('collection-grid')"></div>
+      <div class="shelf-controls">
+        <button type="button" class="shelf-arrow pixel-btn-secondary" data-shelf="collection-grid" data-direction="-1" onclick="scrollShelf('collection-grid', -1)" aria-label="向左捲動散文小卡" disabled>◀</button>
+        <span>左右滑動查看小卡</span>
+        <button type="button" class="shelf-arrow pixel-btn-secondary" data-shelf="collection-grid" data-direction="1" onclick="scrollShelf('collection-grid', 1)" aria-label="向右捲動散文小卡">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 3：書訊與購買連結 (高解析度原圖書封) ================= -->
+  <div id="book-modal" class="hidden modal-backdrop" style="z-index:90;">
+    <div class="y2k-window max-w-[540px] w-full max-h-[90dvh] p-5 relative overflow-y-auto custom-scroll">
+      <button type="button" onclick="closeBookModal()" class="close-icon-btn" aria-label="關閉書訊">✕</button>
+      <div class="text-xs text-[#ff9ed2] font-bold tracking-widest mb-0.5">✦ 散文集書訊 ✦</div>
+      <h2 class="text-xl font-black text-white mb-0.5">《神不吃甜點吧》</h2>
+      <p class="text-xs text-[#ff9ed2] mb-3.5">God doesn't have a sweet tooth, does ze?</p>
+
+      <div class="book-info-layout bg-[#140b36]/90 border border-[#7c4dff] rounded-xl mb-3.5">
+        <div class="book-cover-wrap">
+          <img
+            src="assets/book-cover-3d.webp"
+            alt="《神不吃甜點吧》書封"
+            class="smooth-book-cover w-full h-auto"
+            width="1526" height="2048" decoding="async" loading="lazy"
+            onerror="this.style.display='none';document.getElementById('book-fallback-svg').classList.remove('hidden');"
+          >
+          <canvas id="book-fallback-svg" width="240" height="320" class="smooth-book-cover hidden w-full h-auto rounded shadow-lg"></canvas>
+        </div>
+        <div class="book-info-copy text-[#f3e5ff] space-y-1.5">
+          <p><strong class="text-[#ff9ed2]">作者：</strong>陳育律</p>
+          <p><strong class="text-[#ff9ed2]">出版：</strong>松鼠文化（松果 05）</p>
+          <p>書中收錄異國觀察、視聽經驗、情感風景與生活隨筆各面向，並以奶油酥餅、閃電泡芙、金萱青茶、草莓蛋糕等點心茶飲之名分輯，鋪展出一種入世而保有距離的生活姿態。</p>
+        </div>
+      </div>
+
+      <section class="book-shop">
+        <div class="book-shop-header">
+          <h3 id="book-shop-heading"><span aria-hidden="true">🛒</span> 購書連結</h3>
+          <div class="book-shop-controls">
+            <button type="button" class="pixel-btn-secondary" data-shelf="book-shop-links" data-direction="-1" onclick="scrollShelf('book-shop-links', -1)" aria-controls="book-shop-links" aria-label="向左捲動購書連結" disabled>向左</button>
+            <button type="button" class="pixel-btn-secondary" data-shelf="book-shop-links" data-direction="1" onclick="scrollShelf('book-shop-links', 1)" aria-controls="book-shop-links" aria-label="向右捲動購書連結">向右</button>
+          </div>
+        </div>
+        <div id="book-shop-links" class="horizontal-shelf custom-scroll" tabindex="0" role="region" aria-labelledby="book-shop-heading" onscroll="updateShelfNavigation('book-shop-links')">
+          <a href="https://www.books.com.tw/products/0011049264?sloc=main" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">博客來</a>
+          <a href="https://www.eslite.com/product/10012012142683122083007" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">誠品線上</a>
+          <a href="https://mzbooks.shop/products/shen-bu-chi-tian-dian-ba" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">季風帶</a>
+          <a href="https://www.kingstone.com.tw/basic/2018630944234/" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">金石堂</a>
+          <a href="https://indiepublisher.tw/zh-hant/book/2317" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">獨立出版聯盟</a>
+          <a href="https://www.sanmin.com.tw/product/index/015294520" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">三民</a>
+          <a href="https://www.boundarybookstore.com/products/%E3%80%90%E9%99%B3%E8%82%B2%E5%BE%8B%E3%80%91%E7%A5%9E%E4%B8%8D%E5%90%83%E7%94%9C%E9%BB%9E%E5%90%A7" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">界限書店<small>香港</small></a>
+          <a href="https://www.cite.com.my/product_info.php?products_id=1850388" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">城邦<small>馬來西亞</small></a>
+          <a href="https://empressculture.com.my/products/shen-bu-chi-tian-dian-ba" target="_blank" rel="noopener noreferrer" class="pixel-btn-secondary book-shop-link">三三<small>馬來西亞</small></a>
+        </div>
+      </section>
+      <div class="book-modal-footer">
+        <a href="https://nosweettooth.manus.space/" target="_blank" rel="noopener noreferrer" class="text-[#ff9ed2] text-xs underline">完整書訊</a>
+        <button type="button" onclick="closeBookModal()" class="text-[#d4b2ff] text-xs underline cursor-pointer">返回神不吃甜點Bar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 遊戲核心邏輯、全景 3120x440 繪圖引擎與 48 張小卡系統 ================= -->
+  <div id="card-save-modal" class="hidden modal-backdrop" style="z-index:100;">
+    <div class="y2k-window w-full max-w-[760px] p-4 relative overflow-y-auto custom-scroll">
+      <button type="button" onclick="closeCardSaveModal()" class="close-icon-btn" aria-label="關閉小卡圖片預覽">✕</button>
+      <h2 class="text-base font-bold text-[#ff9ed2] mb-2 pr-10">儲存散文小卡</h2>
+      <p class="text-xs text-[#e2b8ff] leading-relaxed mb-3">已嘗試下載。若瀏覽器沒有顯示下載，請長按圖片儲存／右鍵儲存，或使用螢幕截圖。</p>
+      <img id="card-save-image" alt="散文小卡，可長按或右鍵儲存" class="w-full h-auto rounded" style="user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;">
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 全本 48 張篇章小卡片完整資料庫 (S01 ~ S48)
+     *************************************************************************/
+    const CARD_DATA = {
+      S01: { code: "S01", title: "神不吃甜點吧", dessert: "外帶・布朗尼", iconKey: "brownie", excerpt: "神沒有那麼多壞心眼，是人搞錯了許願的方式。" },
+      S02: { code: "S02", title: "朗根費爾德與狗", dessert: "外帶・松露巧克力", iconKey: "truffle", excerpt: "觀看一個城鎮，從陌生到熟悉，哪裡該彎、哪裡該停都化成了習慣，副作用卻是對細節一日比一日敏銳，樹的形狀或空氣的質感稍有變動，都教人疑神疑鬼。" },
+      S03: { code: "S03", title: "世界的造型", dessert: "窗邊內用・無盡頭的四維千層派", iconKey: "millefeuille", excerpt: "要所有生命首先必須認識自己的渺小，方得以進入其多彩的殿堂，而進入之後，亦只能再次因渺小而俯首屈膝。" },
+      S04: { code: "S04", title: "彗星與行星", dessert: "窗邊內用・森林裡的變色水果塔", iconKey: "fruittart", excerpt: "小火慢炸的聲音細密，宛若說不出口的話語困在腦海之中，來來回回地盪，用字遣詞被磨去了形象，也就沒什麼值得計較的了。" },
+      S05: { code: "S05", title: "消失的紅綠燈", dessert: "遊戲區內用・森林裡的變色水果塔", iconKey: "fruittart", excerpt: "每個人心不甘情不願地都必須在此處停留，必須焦躁地等，必須觀望，必須花時間去適應，而且每個人最終都不會相見。" },
+      S06: { code: "S06", title: "在滑鐵盧車站底下", dessert: "遊戲區內用・無盡頭的四維千層派", iconKey: "millefeuille", excerpt: "多數夢中的場景裡，總有甬道幽黑且深長，抵達光亮的路口之前，猜想不出彼方的樣貌。" },
+      S07: { code: "S07", title: "冷踏青", dessert: "店內探索・書櫃與盆栽", iconKey: "bookshelf_plant", excerpt: "乾冷的風吹近地面，扁成一把刀，把步伐切得細而且碎，影子割得窄而且長。" },
+      S08: { code: "S08", title: "倫敦遊戲", dessert: "遊戲區內用・濃郁的英式麵包布丁", iconKey: "breadpudding", excerpt: "最短的路有時得走特別久，偶爾危機就是轉機。" },
+      S09: { code: "S09", title: "玻璃碎片", dessert: "窗邊內用・濃郁的英式麵包布丁", iconKey: "breadpudding", excerpt: "多想騙自己那並不是一個完整物事的片斷，而是天使有意餽贈的珍貴晶鑽。" },
+      S10: { code: "S10", title: "離開查頓街二十九號之後", dessert: "靠牆內用・經典滑順的提拉米蘇", iconKey: "tiramisu", excerpt: "不用急著說出來，我相信你一定有屬於自己的答案。" },
+      S11: { code: "S11", title: "法蘭克福鐵橋上的鴿", dessert: "靠牆內用・會彈跳的冰淇淋網球", iconKey: "tennisicecream", excerpt: "我的兜裡沒有時間，又不肯在對錯上低頭。所以我沒有故事好說，也過不起生活。" },
+      S12: { code: "S12", title: "世界的盡頭", dessert: "窗邊內用・經典滑順的提拉米蘇", iconKey: "tiramisu", excerpt: "地平論終將被推翻，你的出現也是時間線上的必然。" },
+      S13: { code: "S13", title: "電話未撥出", dessert: "店內探索・櫃檯復古電話", iconKey: "phone_obj", excerpt: "世界上有一種喜歡，教人必須成為不喜歡的自己。" },
+      S14: { code: "S14", title: "是我的海", dessert: "店內探索・世界地圖", iconKey: "worldmap_obj", excerpt: "行走於這片陸地與那片陸地之間，這些年來，我時不時地需要海的知覺補滿記憶中的感慨。" },
+      S15: { code: "S15", title: "掉了就掉了", dessert: "靠牆內用・晶瑩剔透的水信玄餅", iconKey: "raindropcake", excerpt: "愈是刷不乾淨，愈容易於不存在的巷口遇見。" },
+      S16: { code: "S16", title: "就算時間不回頭", dessert: "外帶・日式檸檬塔", iconKey: "lemontart", excerpt: "累世輪迴都堅持著相見。有些恐怖，卻也浪漫得教人哭笑不得吧。" },
+      S17: { code: "S17", title: "他走了帶不走你的天堂", dessert: "靠牆內用・色彩繽紛的摩摩喳喳", iconKey: "buburchacha", excerpt: "沒有轟轟烈烈，不足以為愛情；沒有夜狂奔，不足以為青春。" },
+      S18: { code: "S18", title: "過了就不再回來", dessert: "窗邊內用・會彈跳的冰淇淋網球", iconKey: "tennisicecream", excerpt: "光碟躍入半透明的殼裡奮力旋轉。那一刻起，所有不確定的詞彙開始變得理所當然。" },
+      S19: { code: "S19", title: "找寶貝的日子", dessert: "遊戲區內用・經典滑順的提拉米蘇", iconKey: "tiramisu", excerpt: "人生就像神奇寶貝，這一路走來，都忘了自己蹂躪過多少朋友。" },
+      S20: { code: "S20", title: "又見銀河", dessert: "遊戲區內用・色彩繽紛的摩摩喳喳", iconKey: "buburchacha", excerpt: "浪漫或許是承諾與等待，或許是深刻入骨的在乎與不得不為的放手。" },
+      S21: { code: "S21", title: "痛痛快快說再會", dessert: "遊戲區內用・晶瑩剔透的水信玄餅", iconKey: "raindropcake", excerpt: "遲早要承認自己不可能練成絕世武功。" },
+      S22: { code: "S22", title: "忘不了王爾德", dessert: "外帶・草莓馬卡龍", iconKey: "macaron", excerpt: "心是用來碎的，這是陰溝裡的大實話。" },
+      S23: { code: "S23", title: "各自歸還", dessert: "店內探索・門口傘架", iconKey: "umbrella_obj", excerpt: "時間過了這麼久，人們依舊熱衷於故事。" },
+      S24: { code: "S24", title: "天亮了又黑", dessert: "窗邊內用・軟綿綿的舒芙蕾鬆餅", iconKey: "souffle", excerpt: "失約的從來不是誰，而是那個過於年輕的完美幻象。" },
+      S25: { code: "S25", title: "珍珠與帆", dessert: "外帶・臺式檸檬酥", iconKey: "lemonpastry", excerpt: "喜歡指腹走出來的路，長鍊勒過的痕，日照及眼光晒傷的影。貌似隱密的位置，等待被讀取的情感昭然若揭。" },
+      S26: { code: "S26", title: "影事", dessert: "靠牆內用・軟綿綿的舒芙蕾鬆餅", iconKey: "souffle", excerpt: "影子為什麼要離開本體？影也許才是思想的本體。" },
+      S27: { code: "S27", title: "問", dessert: "店內探索・點唱機上方黑膠唱片", iconKey: "vinyl_obj", excerpt: "剛剛那首叫什麼？幫我再點一次好嗎，我想唱唱，你們陪我。" },
+      S28: { code: "S28", title: "親愛的我現在還是不知道", dessert: "外帶・主廚神祕特選甜點", iconKey: "mystery", excerpt: "那時的夢境成了現實，日常重新入夢。" },
+      S29: { code: "S29", title: "移動的前後時光", dessert: "店內探索・牆上復古日曆", iconKey: "calendar_obj", excerpt: "最多，也許就是打開記事本，草草寫下幾個字給自己。再多，也許就是從通訊錄裡挑出幾個名字，寄出一則不好不壞的訊息。" },
+      S30: { code: "S30", title: "阿波羅", dessert: "遊戲區內用・會彈跳的冰淇淋網球", iconKey: "tennisicecream", excerpt: "原來，一樣和不一樣，是同樣高階的難題。" },
+      S31: { code: "S31", title: "費歐娜", dessert: "遊戲區內用・軟綿綿的舒芙蕾鬆餅", iconKey: "souffle", excerpt: "費歐娜都是沒有太多心機的，誠如這個名字的意涵一般，潔白。" },
+      S32: { code: "S32", title: "初級文法", dessert: "遊戲區內用・好吃不黏牙的烤年糕", iconKey: "mochi", excerpt: "還是喜歡那些苦苦的曲調，但是身體已經沒有太多力氣。" },
+      S33: { code: "S33", title: "小風景", dessert: "靠牆內用・濃郁的英式麵包布丁", iconKey: "breadpudding", excerpt: "窮盡此生難以抵達的遙遠星系，與肉身不可能探入的微小世界，或許是同一件事情。" },
+      S34: { code: "S34", title: "後巷的橘貓", dessert: "店內探索・橘虎斑貓「柑仔」", iconKey: "cat_orange_icon", excerpt: "鏡頭優雅得近乎人間四月天，一個簡單的回眸，幾乎訴盡前半生的心緒。" },
+      S35: { code: "S35", title: "襯衫鈕扣", dessert: "靠牆內用・無盡頭的四維千層派", iconKey: "millefeuille", excerpt: "或許成為身體的一部分，丟失形貌之時，已然默默改變了擁有這份記憶的人。" },
+      S36: { code: "S36", title: "迷藏戲", dessert: "店內探索・角落古典鋼琴", iconKey: "piano_obj", excerpt: "寫在記事本裡的美好幻象同樣都沒有成真，時間證明了那也僅僅是青春的副作用。" },
+      S37: { code: "S37", title: "年獸吃了籤", dessert: "窗邊內用・好吃不黏牙的烤年糕", iconKey: "mochi", excerpt: "一年又平安地過去，感謝全球暖化的努力。" },
+      S38: { code: "S38", title: "抽屜旅行", dessert: "靠牆內用・森林裡的變色水果塔", iconKey: "fruittart", excerpt: "儘管生活未必是一種選擇，而選擇時常撐不起一個生活。" },
+      S39: { code: "S39", title: "蛋的時間三帖", dessert: "內用隱藏菜單・厚燒玉子燒", iconKey: "tamagoyaki", excerpt: "清水帶走溫度，鎖住時間，不讓殼裡面的靈魂熟成老去。" },
+      S40: { code: "S40", title: "尋常採購", dessert: "外帶・茉莉花香可可球", iconKey: "jasminecocoa", excerpt: "有多餘的時間瀏覽買不起、用不著的東西，代表生活過得還行。" },
+      S41: { code: "S41", title: "五月的草莓", dessert: "外帶・草莓生乳捲", iconKey: "rollcake", excerpt: "用淺薄的修辭描述和幸福住在一起的日子，每一分、每一秒都是香的。" },
+      S42: { code: "S42", title: "中場沒有休息", dessert: "窗邊內用・晶瑩剔透的水信玄餅", iconKey: "raindropcake", excerpt: "花火轉瞬即逝，枕邊遍灑煙塵。" },
+      S43: { code: "S43", title: "說穿了還是毛病", dessert: "窗邊內用・色彩繽紛的摩摩喳喳", iconKey: "buburchacha", excerpt: "年歲的增長，是把抱睡的玩偶，換成好睡的方圓顆粒。" },
+      S44: { code: "S44", title: "今天沒有大事", dessert: "外帶・檸檬瑪德蓮", iconKey: "madeleine", excerpt: "今天沒有大事，你不需要知道今天是什麼日子。" },
+      S45: { code: "S45", title: "牙一般的小事", dessert: "靠牆內用・好吃不黏牙的烤年糕", iconKey: "mochi", excerpt: "而一個人平時如何管理戍守邊疆的牙，反映出此人如何對待自己。放任不理是一種，極盡保護之能事是一種，不得其法弄傷自己則又是另一種典型。" },
+      S46: { code: "S46", title: "後巷的白貓", dessert: "店內探索・雪白貓「雪球」", iconKey: "cat_white_icon", excerpt: "如果哪天真的在家裡養起了貓，便要把黑貓叫小白、白貓叫小黑，貫徹混亂中立的世界觀，重新定義色彩與詞彙的關係。" },
+      S47: { code: "S47", title: "正常的冰箱", dessert: "店內探索・櫃檯甜點冰櫃", iconKey: "fridge_obj", excerpt: "回去自己在冰箱裡該有的位置，安分地躺好。" },
+      S48: { code: "S48", title: "甜點自圓其說", dessert: "外帶・草莓鮮奶油蛋糕", iconKey: "shortcake", excerpt: "甜點的癮，也許只是寂寞罷了。" }
+    };
+
+    // 內用 27 種組合對照表 (X1~X3座位 × Y1~Y3類型 × Z/W/V甜點)
+    const DINEIN_OUTCOME_MAP = {
+      "X1_Y1_Z1": "S24", "X1_Y1_Z2": "S37", "X1_Y1_Z3": "S09",
+      "X1_Y2_W1": "S12", "X1_Y2_W2": "S42", "X1_Y2_W3": "S43",
+      "X1_Y3_V1": "S04", "X1_Y3_V2": "S03", "X1_Y3_V3": "S18",
+      "X2_Y1_Z1": "S26", "X2_Y1_Z2": "S45", "X2_Y1_Z3": "S33",
+      "X2_Y2_W1": "S10", "X2_Y2_W2": "S15", "X2_Y2_W3": "S17",
+      "X2_Y3_V1": "S38", "X2_Y3_V2": "S35", "X2_Y3_V3": "S11",
+      "X3_Y1_Z1": "S31", "X3_Y1_Z2": "S32", "X3_Y1_Z3": "S08",
+      "X3_Y2_W1": "S19", "X3_Y2_W2": "S21", "X3_Y2_W3": "S20",
+      "X3_Y3_V1": "S05", "X3_Y3_V2": "S06", "X3_Y3_V3": "S30"
+    };
+
+    /*************************************************************************
+     * 2. Q1 ~ Q10 完整題目與分支定義
+     *************************************************************************/
+    const QUESTIONS = {
+      Q1: {
+        questionText: "請問要內用還是外帶呢？",
+        options: [
+          { letter: "A", text: "我想要內用。", icon: "dinein", action: "Q1_A" },
+          { letter: "B", text: "我想要外帶。", icon: "takeaway", action: "Q1_B" },
+          { letter: "C", text: "我再想想看。", icon: "looking", action: "Q1_C" }
+        ]
+      },
+      Q2: {
+        questionText: "我們家外帶甜點的種類豐富，有沒有偏好的口味呢？",
+        options: [
+          { letter: "A", text: "濃郁的巧克力。", icon: "chocolate", action: "Q2_A" },
+          { letter: "B", text: "香甜的草莓。", icon: "strawberry", action: "Q2_B" },
+          { letter: "C", text: "酸爽的檸檬。", icon: "lemon", action: "Q2_C" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q2_D" }
+        ]
+      },
+      Q3: {
+        questionText: "巧克力既優雅又沉靜，可以自己享用，也很適合送人喔！",
+        options: [
+          { letter: "A", text: "我要⋯⋯松露巧克力。", icon: "truffle", action: "END_TAKEAWAY_S02" },
+          { letter: "B", text: "我要⋯⋯布朗尼。", icon: "brownie", action: "END_TAKEAWAY_S01" },
+          { letter: "C", text: "我要⋯⋯茉莉花香可可球。", icon: "jasminecocoa", action: "END_TAKEAWAY_S40" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q3_RANDOM" }
+        ]
+      },
+      Q4: {
+        questionText: "草莓既迷人又療癒，適合和自己一起好好享受！",
+        options: [
+          { letter: "A", text: "我要⋯⋯草莓生乳捲。", icon: "rollcake", action: "END_TAKEAWAY_S41" },
+          { letter: "B", text: "我要⋯⋯草莓馬卡龍。", icon: "macaron", action: "END_TAKEAWAY_S22" },
+          { letter: "C", text: "我要⋯⋯草莓鮮奶油蛋糕。", icon: "shortcake", action: "END_TAKEAWAY_S48" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q4_RANDOM" }
+        ]
+      },
+      Q5: {
+        questionText: "檸檬既清爽又自在，適合和好朋友一起分享！",
+        options: [
+          { letter: "A", text: "我要⋯⋯日式檸檬塔。", icon: "lemontart", action: "END_TAKEAWAY_S16" },
+          { letter: "B", text: "我要⋯⋯檸檬瑪德蓮。", icon: "madeleine", action: "END_TAKEAWAY_S44" },
+          { letter: "C", text: "我要⋯⋯臺式檸檬酥。", icon: "lemonpastry", action: "END_TAKEAWAY_S25" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q5_RANDOM" }
+        ]
+      },
+      Q6: {
+        questionText: "沒問題，想要坐在哪裡呢？",
+        options: [
+          { letter: "A", text: "我想要坐在窗邊看風景。", icon: "seat_window", action: "Q6_A" },
+          { letter: "B", text: "我想要安靜一點的地方。", icon: "seat_wall", action: "Q6_B" },
+          { letter: "C", text: "我想一邊吃一邊玩遊戲。", icon: "seat_arcade", action: "Q6_C" },
+          { letter: "D", text: "我⋯⋯好像都可以耶。", icon: "mystery", action: "Q6_D" }
+        ]
+      },
+      Q7: {
+        questionText: "請坐，今天想吃什麼樣的甜點呢？",
+        options: [
+          { letter: "A", text: "好，我想要溫暖的甜點。", icon: "warm_dessert", action: "Q7_A" },
+          { letter: "B", text: "好，我想要冰涼的甜點。", icon: "cold_dessert", action: "Q7_B" },
+          { letter: "C", text: "有沒有奇怪到爆的甜點？", icon: "weird_dessert", action: "Q7_C" },
+          { letter: "D", text: "啊，有沒有⋯⋯鹹食呀？", icon: "tamagoyaki", action: "Q7_D" }
+        ]
+      },
+      Q8: {
+        questionText: "說到溫暖的甜點，那一定就是⋯⋯",
+        options: [
+          { letter: "A", text: "軟綿綿的舒芙蕾鬆餅。", icon: "souffle", action: "Q8_A" },
+          { letter: "B", text: "好吃不黏牙的烤年糕。", icon: "mochi", action: "Q8_B" },
+          { letter: "C", text: "濃郁的英式麵包布丁。", icon: "breadpudding", action: "Q8_C" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q8_D" }
+        ]
+      },
+      Q9: {
+        questionText: "說到冰涼的甜點，那一定就是⋯⋯",
+        options: [
+          { letter: "A", text: "經典滑順的提拉米蘇。", icon: "tiramisu", action: "Q9_A" },
+          { letter: "B", text: "晶瑩剔透的水信玄餅。", icon: "raindropcake", action: "Q9_B" },
+          { letter: "C", text: "色彩繽紛的摩摩喳喳。", icon: "buburchacha", action: "Q9_C" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q9_D" }
+        ]
+      },
+      Q10: {
+        questionText: "說到奇怪的甜點，那一定就是⋯⋯",
+        options: [
+          { letter: "A", text: "森林裡的變色水果塔。", icon: "fruittart", action: "Q10_A" },
+          { letter: "B", text: "無盡頭的四維千層派。", icon: "millefeuille", action: "Q10_B" },
+          { letter: "C", text: "會彈跳的冰淇淋網球。", icon: "tennisicecream", action: "Q10_C" },
+          { letter: "D", text: "幫我選一個吧。", icon: "mystery", action: "Q10_D" }
+        ]
+      }
+    };
+
+    /*************************************************************************
+     * 3. 90s 愉快 City Pop 點唱機合成器與音效引擎
+     *************************************************************************/
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let bgmEnabled = true;
+    let bgmTrackIdx = 0;
+    let bgmStepIdx = 0;
+    let bgmTimer = null;
+
+    const JUKEBOX_TRACKS = [
+      {
+        name: "曲1:代官山晴空",
+        stepMs: 185,
+        chords: [
+          [261.63, 329.63, 392.00, 493.88],
+          [293.66, 369.99, 440.00, 523.25],
+          [246.94, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00]
+        ],
+        bass: [130.81, 196.00, 146.83, 220.00, 123.47, 196.00, 110.00, 164.81],
+        melody: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 659.25, 523.25]
+      },
+      {
+        name: "曲2:渋谷星夜微風",
+        stepMs: 195,
+        chords: [
+          [349.23, 440.00, 523.25, 659.25],
+          [329.63, 392.00, 493.88, 587.33],
+          [293.66, 349.23, 440.00, 523.25],
+          [261.63, 329.63, 392.00, 493.88]
+        ],
+        bass: [87.31, 174.61, 82.41, 164.81, 73.42, 146.83, 65.41, 130.81],
+        melody: [659.25, 783.99, 880.00, 783.99, 698.46, 659.25, 587.33, 523.25]
+      },
+      {
+        name: "曲3:自由之丘午後",
+        stepMs: 175,
+        chords: [
+          [311.13, 392.00, 466.16, 587.33],
+          [261.63, 311.13, 392.00, 466.16],
+          [349.23, 440.00, 523.25, 622.25],
+          [392.00, 493.88, 587.33, 698.46]
+        ],
+        bass: [155.56, 233.08, 130.81, 196.00, 174.61, 261.63, 196.00, 293.66],
+        melody: [622.25, 783.99, 932.33, 783.99, 698.46, 783.99, 880.00, 783.99]
+      }
+    ];
+
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      } catch (e) {}
+    }
+
+    function playWarmTone(freq, duration = 0.2, type = "sine", peakGain = 0.025) {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1600, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function startJukeboxBGM() {
+      if (bgmTimer) clearInterval(bgmTimer);
+      const track = JUKEBOX_TRACKS[bgmTrackIdx];
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled || document.hidden) return;
+        ensureAudioContext();
+        if (!audioCtx || audioCtx.state !== "running") return;
+
+        const step = bgmStepIdx % 16;
+        const chordGroup = track.chords[Math.floor(step / 4) % track.chords.length];
+        if (step % 4 === 0) {
+          chordGroup.forEach(cf => playWarmTone(cf, 0.55, "triangle", 0.01));
+          playWarmTone(75, 0.1, "sine", 0.04);
+        }
+        if (step % 2 === 0) {
+          const bf = track.bass[(step / 2) % track.bass.length];
+          playWarmTone(bf, 0.25, "sine", 0.022);
+        }
+        if (step % 2 === 1) {
+          const mf = track.melody[Math.floor(step / 2) % track.melody.length];
+          playWarmTone(mf, 0.28, "sine", 0.014);
+        }
+        bgmStepIdx++;
+      }, track.stepMs);
+      updateJukeboxTagText();
+    }
+
+    function cycleJukeboxMusic() {
+      ensureAudioContext();
+      playSelectSFX();
+      if (!bgmEnabled) {
+        bgmEnabled = true;
+        bgmTrackIdx = 0;
+      } else if (bgmTrackIdx < JUKEBOX_TRACKS.length - 1) {
+        bgmTrackIdx++;
+      } else {
+        bgmEnabled = false;
+      }
+      startJukeboxBGM();
+    }
+
+    function updateJukeboxTagText() {
+      const tag = document.getElementById("jukebox-hotspot-tag");
+      if (!tag) return;
+      tag.textContent = bgmEnabled
+        ? `💿 點唱機：${JUKEBOX_TRACKS[bgmTrackIdx].name}`
+        : "💿 點唱機：音樂已關閉（點此開啟）";
+    }
+
+    function playSelectSFX() {
+      if (!sfxEnabled) return;
+      ensureAudioContext();
+      playWarmTone(659.25, 0.06, "triangle", 0.03);
+      setTimeout(() => playWarmTone(987.77, 0.08, "triangle", 0.03), 45);
+    }
+
+    function playDoorChimeSFX() {
+      if (!sfxEnabled) return;
+      ensureAudioContext();
+      playWarmTone(659.25, 0.35, "sine", 0.045);
+      setTimeout(() => playWarmTone(523.25, 0.5, "sine", 0.045), 240);
+      setTimeout(() => playWarmTone(783.99, 0.4, "triangle", 0.03), 480);
+    }
+
+    function playFanfareSFX() {
+      if (!sfxEnabled) return;
+      ensureAudioContext();
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playWarmTone(f, 0.16, "triangle", 0.045), i * 85);
+      });
+    }
+
+    function playCatMeowSFX(pitch = 720) {
+      if (!sfxEnabled) return;
+      ensureAudioContext();
+      playWarmTone(pitch, 0.12, "sine", 0.04);
+      setTimeout(() => playWarmTone(pitch * 1.25, 0.18, "triangle", 0.035), 90);
+    }
+
+    // 右上角聲音按鈕：同時開關背景音樂與所有音效
+    function toggleSFX() {
+      const nextState = !(sfxEnabled || bgmEnabled);
+      sfxEnabled = nextState;
+      bgmEnabled = nextState;
+      document.getElementById("sfx-icon").textContent = nextState ? "🔊" : "🔇";
+      document.getElementById("sfx-btn").setAttribute("aria-pressed", String(nextState));
+      document.getElementById("sfx-btn").setAttribute("aria-label", nextState ? "關閉音樂與音效" : "開啟音樂與音效");
+      if (nextState) {
+        ensureAudioContext();
+        playSelectSFX();
+        startJukeboxBGM();
+      } else {
+        updateJukeboxTagText();
+      }
+    }
+
+    /*************************************************************************
+     * 4. 2000s 高精細像素繪圖基礎與 96x96 道具插畫渲染
+     *************************************************************************/
+    function pxRect(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+    function pxDither(ctx, x, y, w, h, colorA, colorB, step = 2) {
+      for (let py = y; py < y + h; py += step) {
+        for (let px = x; px < x + w; px += step) {
+          ctx.fillStyle = ((px / step + py / step) % 2 === 0) ? colorA : colorB;
+          ctx.fillRect(Math.round(px), Math.round(py), step, step);
+        }
+      }
+    }
+    function pxCircle(ctx, cx, cy, r, color) {
+      ctx.fillStyle = color;
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy <= r * r + 0.3) {
+            ctx.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1);
+          }
+        }
+      }
+    }
+    function pxStar(ctx, cx, cy, size, color) {
+      pxRect(ctx, cx - size, cy, size * 2 + 1, 1, color);
+      pxRect(ctx, cx, cy - size, 1, size * 2 + 1, color);
+      pxRect(ctx, cx - 1, cy - 1, 3, 3, "#ffffff");
+    }
+
+    const iconCache = new Map();
+    function draw96PixelIcon(canvas, iconKey) {
+      if (!canvas) return;
+      const cached = iconCache.get(iconKey);
+      if (cached) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (cached.image) ctx.drawImage(cached.image, cached.x, cached.y, 96, 96, 0, 0, canvas.width, canvas.height);
+        else ctx.drawImage(cached, 0, 0, canvas.width, canvas.height);
+      } else draw96PixelIconRaw(canvas, iconKey);
+    }
+
+    function draw96PixelIconRaw(canvas, iconKey) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 96, 96);
+
+      // 2000s RPG 道具底盤光暈與蕾絲盤墊
+      pxCircle(ctx, 48, 48, 42, "rgba(124, 77, 255, 0.16)");
+      pxCircle(ctx, 48, 48, 34, "rgba(255, 133, 193, 0.1)");
+
+      const drawFancyPlate = () => {
+        pxCircle(ctx, 48, 69, 32, "rgba(10, 4, 28, 0.55)");
+        pxRect(ctx, 14, 66, 68, 8, "#e1bee7");
+        pxRect(ctx, 10, 62, 76, 6, "#ffffff");
+        pxRect(ctx, 18, 70, 60, 4, "#9c6ade");
+        for (let lx = 14; lx <= 78; lx += 8) {
+          pxRect(ctx, lx, 61, 4, 2, "#ff9ed2");
+        }
+      };
+
+      switch (iconKey) {
+        case "dinein":
+          pxRect(ctx, 20, 48, 56, 6, "#ff85b3");
+          pxRect(ctx, 22, 46, 52, 2, "#ffffff");
+          pxRect(ctx, 44, 54, 8, 22, "#7c4dff");
+          pxRect(ctx, 28, 74, 40, 5, "#c59bff");
+          // 蕾絲桌燈与聖代
+          pxCircle(ctx, 36, 28, 10, "#ff4da6");
+          pxRect(ctx, 26, 28, 20, 6, "#ff9ed2");
+          pxRect(ctx, 34, 34, 4, 12, "#ffe082");
+          pxCircle(ctx, 60, 34, 8, "#00f0ff");
+          pxCircle(ctx, 60, 28, 5, "#ffffff");
+          pxCircle(ctx, 60, 23, 3, "#ff1744");
+          break;
+        case "takeaway":
+          pxRect(ctx, 34, 10, 4, 14, "#ff9ed2");
+          pxRect(ctx, 58, 10, 4, 14, "#ff9ed2");
+          pxRect(ctx, 34, 8, 28, 4, "#ff9ed2");
+          pxRect(ctx, 20, 22, 56, 56, "#4a2c8c");
+          pxDither(ctx, 24, 26, 48, 48, "#5e35b1", "#311b92", 2);
+          pxRect(ctx, 20, 22, 8, 56, "#311b6e");
+          pxRect(ctx, 32, 36, 32, 22, "#ff6b9d");
+          pxRect(ctx, 34, 38, 28, 18, "#fff0f6");
+          pxCircle(ctx, 44, 46, 4, "#d81b60");
+          pxCircle(ctx, 52, 46, 4, "#d81b60");
+          pxRect(ctx, 43, 48, 10, 5, "#d81b60");
+          break;
+        case "looking":
+          pxRect(ctx, 14, 18, 68, 54, "#1a1047");
+          pxRect(ctx, 14, 18, 68, 4, "#00e5ff");
+          pxRect(ctx, 14, 44, 68, 3, "#ff85b3");
+          pxRect(ctx, 14, 68, 68, 4, "#c59bff");
+          pxCircle(ctx, 32, 34, 8, "#ff4da6");
+          pxCircle(ctx, 62, 34, 8, "#ffd54f");
+          pxCircle(ctx, 48, 57, 8, "#00f0ff");
+          pxStar(ctx, 72, 14, 5, "#ffffff");
+          break;
+        case "chocolate":
+          drawFancyPlate();
+          pxRect(ctx, 22, 24, 52, 38, "#3e2723");
+          pxRect(ctx, 26, 28, 20, 14, "#5d4037");
+          pxRect(ctx, 50, 28, 20, 14, "#5d4037");
+          pxRect(ctx, 26, 45, 20, 13, "#4e342e");
+          pxRect(ctx, 50, 45, 20, 13, "#4e342e");
+          pxRect(ctx, 30, 31, 7, 3, "#ffd54f");
+          pxRect(ctx, 54, 31, 7, 3, "#ff85c1");
+          break;
+        case "strawberry":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 44, 19, "#e91e63");
+          pxCircle(ctx, 48, 51, 15, "#c2185b");
+          pxCircle(ctx, 41, 38, 5, "#ff80ab");
+          pxRect(ctx, 34, 22, 28, 6, "#00e676");
+          pxRect(ctx, 42, 18, 12, 4, "#69f0ae");
+          pxRect(ctx, 42, 42, 3, 3, "#fff59d");
+          pxRect(ctx, 52, 44, 3, 3, "#fff59d");
+          pxRect(ctx, 47, 52, 3, 3, "#fff59d");
+          break;
+        case "lemon":
+          drawFancyPlate();
+          pxCircle(ctx, 40, 44, 16, "#fdd835");
+          pxCircle(ctx, 56, 48, 14, "#fff9c4");
+          pxCircle(ctx, 56, 48, 10, "#fbc02d");
+          pxRect(ctx, 34, 23, 14, 6, "#00e676");
+          pxStar(ctx, 26, 28, 4, "#ffffff");
+          break;
+        case "mystery":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 54, 25, "#9c6ade");
+          pxCircle(ctx, 44, 48, 18, "#b388ff");
+          pxRect(ctx, 18, 56, 60, 8, "#d1c4e9");
+          pxCircle(ctx, 48, 25, 6, "#ff85b3");
+          ctx.font = "bold 24px monospace";
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText("?", 48, 53);
+          break;
+        case "truffle":
+          drawFancyPlate();
+          pxCircle(ctx, 35, 50, 13, "#3e2723");
+          pxCircle(ctx, 59, 50, 12, "#4e342e");
+          pxCircle(ctx, 48, 35, 13, "#271714");
+          pxRect(ctx, 44, 25, 8, 4, "#ffd54f");
+          pxRect(ctx, 31, 44, 5, 3, "#ff85c1");
+          break;
+        case "brownie":
+          drawFancyPlate();
+          pxRect(ctx, 24, 36, 48, 26, "#3e2723");
+          pxDither(ctx, 26, 38, 44, 22, "#4e342e", "#271714", 2);
+          pxCircle(ctx, 48, 28, 12, "#fff8e1");
+          pxRect(ctx, 38, 28, 20, 4, "#6d4c41");
+          pxCircle(ctx, 48, 15, 5, "#ff1744");
+          break;
+        case "jasminecocoa":
+          drawFancyPlate();
+          pxCircle(ctx, 37, 48, 13, "#4e342e");
+          pxCircle(ctx, 59, 48, 13, "#3e2723");
+          pxCircle(ctx, 48, 28, 9, "#ffffff");
+          pxCircle(ctx, 42, 28, 5, "#ffffff");
+          pxCircle(ctx, 54, 28, 5, "#ffffff");
+          pxCircle(ctx, 48, 28, 4, "#ffd54f");
+          break;
+        case "rollcake":
+          drawFancyPlate();
+          pxRect(ctx, 22, 28, 52, 34, "#f48fb1");
+          pxCircle(ctx, 48, 45, 14, "#ffffff");
+          pxCircle(ctx, 48, 45, 7, "#e91e63");
+          pxCircle(ctx, 48, 22, 6, "#ff1744");
+          break;
+        case "macaron":
+          drawFancyPlate();
+          pxRect(ctx, 22, 32, 52, 11, "#ff80ab");
+          pxRect(ctx, 18, 43, 60, 7, "#ffffff");
+          pxRect(ctx, 22, 50, 52, 11, "#f06292");
+          pxStar(ctx, 32, 24, 4, "#ffffff");
+          break;
+        case "shortcake":
+          drawFancyPlate();
+          // 致敬書封：藍紫海綿蛋糕 × 三層粉紅奶油夾餡 × 兩根巧克力棒
+          pxRect(ctx, 22, 30, 52, 32, "#281c75");
+          pxRect(ctx, 22, 36, 52, 4, "#ff6b9d");
+          pxRect(ctx, 22, 45, 52, 4, "#ff6b9d");
+          pxRect(ctx, 22, 54, 52, 4, "#ff9ed2");
+          pxRect(ctx, 22, 28, 52, 5, "#ffffff");
+          pxCircle(ctx, 36, 23, 7, "#e040fb");
+          pxRect(ctx, 50, 12, 4, 16, "#ff85b3");
+          pxRect(ctx, 58, 14, 4, 14, "#ff85b3");
+          break;
+        case "lemontart":
+          drawFancyPlate();
+          pxRect(ctx, 20, 46, 56, 16, "#d7ccc8");
+          pxRect(ctx, 22, 35, 52, 13, "#fdd835");
+          pxCircle(ctx, 48, 30, 9, "#ffffff");
+          pxRect(ctx, 44, 20, 8, 4, "#00e676");
+          break;
+        case "madeleine":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 44, 19, "#fbc02d");
+          pxRect(ctx, 35, 30, 3, 24, "#f57f17");
+          pxRect(ctx, 43, 28, 3, 26, "#f57f17");
+          pxRect(ctx, 51, 28, 3, 26, "#f57f17");
+          pxRect(ctx, 59, 30, 3, 24, "#f57f17");
+          break;
+        case "lemonpastry":
+          drawFancyPlate();
+          pxRect(ctx, 22, 34, 52, 26, "#ffe082");
+          pxRect(ctx, 28, 40, 40, 14, "#fdd835");
+          pxRect(ctx, 42, 28, 12, 4, "#00e676");
+          break;
+        case "seat_window":
+          pxRect(ctx, 16, 14, 64, 62, "#0d082b");
+          pxRect(ctx, 16, 14, 64, 4, "#00f0ff");
+          pxCircle(ctx, 36, 34, 9, "#ff9ed2");
+          pxCircle(ctx, 34, 32, 8, "#0d082b");
+          pxRect(ctx, 24, 54, 48, 16, "#ff4da6");
+          break;
+        case "seat_wall":
+          pxRect(ctx, 18, 42, 60, 28, "#5e1fa6");
+          pxDither(ctx, 22, 46, 52, 20, "#7c4dff", "#4a148c", 2);
+          pxCircle(ctx, 48, 24, 10, "#ffeb3b");
+          pxRect(ctx, 30, 18, 16, 16, "#00f0ff");
+          break;
+        case "seat_arcade":
+          pxRect(ctx, 24, 14, 48, 66, "#311b92");
+          pxRect(ctx, 24, 14, 48, 4, "#ff4da6");
+          pxRect(ctx, 30, 24, 36, 24, "#00f0ff");
+          pxRect(ctx, 34, 52, 10, 6, "#ff4da6");
+          pxRect(ctx, 52, 52, 10, 6, "#ffeb3b");
+          break;
+        case "warm_dessert":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 46, 20, "#ffcc80");
+          pxRect(ctx, 38, 14, 3, 14, "#ff85c1");
+          pxRect(ctx, 48, 10, 3, 16, "#00f0ff");
+          pxRect(ctx, 58, 14, 3, 14, "#ff85c1");
+          break;
+        case "cold_dessert":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 44, 20, "#80deea");
+          pxStar(ctx, 30, 24, 5, "#00f0ff");
+          pxStar(ctx, 66, 26, 4, "#ffffff");
+          break;
+        case "weird_dessert":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 44, 21, "#7c4dff");
+          pxCircle(ctx, 48, 40, 13, "#00e676");
+          pxCircle(ctx, 48, 38, 6, "#ff4da6");
+          pxStar(ctx, 28, 22, 4, "#ffeb3b");
+          break;
+        case "tamagoyaki":
+          drawFancyPlate();
+          pxRect(ctx, 20, 34, 56, 28, "#ffd54f");
+          pxRect(ctx, 20, 44, 56, 3, "#ffb300");
+          pxRect(ctx, 42, 34, 12, 28, "#1c262b");
+          break;
+        case "souffle":
+          drawFancyPlate();
+          pxRect(ctx, 22, 42, 52, 20, "#ffe082");
+          pxRect(ctx, 26, 26, 44, 18, "#fff59d");
+          pxRect(ctx, 40, 21, 16, 6, "#ffffff");
+          pxRect(ctx, 44, 18, 8, 4, "#ffb300");
+          break;
+        case "mochi":
+          drawFancyPlate();
+          pxRect(ctx, 20, 36, 56, 26, "#fff8e1");
+          pxRect(ctx, 34, 42, 28, 20, "#212121");
+          pxCircle(ctx, 48, 40, 7, "#bcaaa4");
+          break;
+        case "breadpudding":
+          drawFancyPlate();
+          pxRect(ctx, 20, 42, 56, 20, "#5d4037");
+          pxRect(ctx, 24, 26, 22, 16, "#ffb74d");
+          pxRect(ctx, 48, 28, 22, 14, "#ffe082");
+          break;
+        case "tiramisu":
+          drawFancyPlate();
+          pxRect(ctx, 22, 28, 52, 34, "#fff8e1");
+          pxRect(ctx, 22, 28, 52, 10, "#4e342e");
+          pxRect(ctx, 22, 46, 52, 6, "#6d4c41");
+          pxRect(ctx, 44, 22, 8, 6, "#00e676");
+          break;
+        case "raindropcake":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 46, 21, "rgba(128, 222, 234, 0.85)");
+          pxCircle(ctx, 41, 37, 6, "#ffffff");
+          pxCircle(ctx, 48, 48, 7, "#ff80ab");
+          break;
+        case "buburchacha":
+          drawFancyPlate();
+          pxRect(ctx, 18, 42, 60, 20, "#ede7f6");
+          pxCircle(ctx, 34, 36, 9, "#ff4da6");
+          pxCircle(ctx, 48, 34, 9, "#00e5ff");
+          pxCircle(ctx, 62, 36, 9, "#ffca28");
+          break;
+        case "fruittart":
+          drawFancyPlate();
+          pxRect(ctx, 20, 48, 56, 14, "#ffb74d");
+          pxCircle(ctx, 34, 38, 11, "#00e676");
+          pxCircle(ctx, 48, 33, 12, "#e040fb");
+          pxCircle(ctx, 62, 38, 11, "#00e5ff");
+          break;
+        case "millefeuille":
+          drawFancyPlate();
+          for (let ly = 24; ly <= 56; ly += 6) {
+            pxRect(ctx, 22, ly, 52, 3, "#ffb74d");
+            pxRect(ctx, 24, ly + 3, 48, 3, "#fff8e1");
+          }
+          break;
+        case "tennisicecream":
+          drawFancyPlate();
+          pxCircle(ctx, 48, 42, 21, "#c6ff00");
+          pxRect(ctx, 35, 24, 4, 36, "#ffffff");
+          pxRect(ctx, 57, 24, 4, 36, "#ffffff");
+          break;
+        case "cat_orange_icon":
+          pxCircle(ctx, 48, 52, 22, "#f57c00");
+          pxRect(ctx, 30, 24, 12, 14, "#e65100");
+          pxRect(ctx, 54, 24, 12, 14, "#e65100");
+          pxRect(ctx, 38, 46, 5, 5, "#1b5e20");
+          pxRect(ctx, 53, 46, 5, 5, "#1b5e20");
+          pxRect(ctx, 46, 54, 4, 3, "#ff80ab");
+          break;
+        case "cat_white_icon":
+          pxCircle(ctx, 48, 52, 22, "#ffffff");
+          pxRect(ctx, 30, 24, 12, 14, "#f8bbd0");
+          pxRect(ctx, 54, 24, 12, 14, "#f8bbd0");
+          pxRect(ctx, 38, 46, 5, 5, "#00b0ff");
+          pxRect(ctx, 53, 46, 5, 5, "#fbc02d");
+          pxRect(ctx, 46, 54, 4, 3, "#ff80ab");
+          break;
+        case "phone_obj":
+          // 具設計感的直立式復古公用電話亭 (96x96 道具插畫)
+          pxCircle(ctx, 48, 22, 20, "#d81b60");
+          pxCircle(ctx, 48, 22, 16, "#ff4da6");
+          pxRect(ctx, 26, 20, 44, 64, "#c2185b");
+          pxRect(ctx, 24, 20, 48, 5, "#ffe082");
+          pxRect(ctx, 30, 25, 36, 7, "#1a0b3b");
+          pxRect(ctx, 34, 27, 28, 3, "#00f0ff");
+          // 電話亭格柵玻璃窗與內部立式電話
+          pxRect(ctx, 30, 34, 36, 44, "#29155c");
+          pxDither(ctx, 32, 36, 32, 40, "#381e78", "#1f1047", 2);
+          // 內部直立公用電話機與聽筒
+          pxRect(ctx, 41, 42, 14, 20, "#ff4081");
+          pxCircle(ctx, 48, 52, 5, "#ffffff");
+          pxRect(ctx, 37, 45, 4, 12, "#00f0ff");
+          pxRect(ctx, 46, 62, 4, 14, "#ffd54f");
+          // 玻璃窗格線與金色底座
+          pxRect(ctx, 47, 34, 2, 44, "#ff9ed2");
+          pxRect(ctx, 30, 48, 36, 2, "#ff9ed2");
+          pxRect(ctx, 30, 62, 36, 2, "#ff9ed2");
+          pxRect(ctx, 22, 80, 52, 6, "#ffd54f");
+          break;
+        case "bookshelf_plant":
+          pxRect(ctx, 20, 20, 32, 54, "#4a2c82");
+          pxRect(ctx, 24, 26, 24, 10, "#ff85c1");
+          pxRect(ctx, 24, 42, 24, 10, "#00f0ff");
+          pxRect(ctx, 56, 50, 20, 24, "#d81b60");
+          pxCircle(ctx, 66, 38, 14, "#00e676");
+          break;
+        case "worldmap_obj":
+          pxRect(ctx, 16, 22, 64, 52, "#0d47a1");
+          pxRect(ctx, 24, 30, 20, 16, "#00e676");
+          pxRect(ctx, 50, 34, 22, 22, "#69f0ae");
+          break;
+        case "umbrella_obj":
+          pxRect(ctx, 34, 26, 28, 48, "#311b92");
+          pxRect(ctx, 40, 14, 6, 40, "#ff4da6");
+          pxRect(ctx, 52, 18, 6, 36, "#00f0ff");
+          break;
+        case "vinyl_obj":
+          pxCircle(ctx, 48, 48, 28, "#12082b");
+          pxCircle(ctx, 48, 48, 10, "#ff4da6");
+          pxCircle(ctx, 48, 48, 3, "#ffffff");
+          break;
+        case "calendar_obj":
+          pxRect(ctx, 22, 18, 52, 60, "#ffffff");
+          pxRect(ctx, 22, 18, 52, 16, "#ff4da6");
+          ctx.font = "bold 24px monospace";
+          ctx.fillStyle = "#1a103d";
+          ctx.textAlign = "center";
+          ctx.fillText(String(new Date().getDate()), 48, 62);
+          break;
+        case "piano_obj":
+          pxRect(ctx, 18, 28, 60, 36, "#1a0d3d");
+          pxRect(ctx, 22, 50, 52, 10, "#ffffff");
+          pxRect(ctx, 28, 50, 4, 6, "#000000");
+          pxRect(ctx, 38, 50, 4, 6, "#000000");
+          pxRect(ctx, 52, 50, 4, 6, "#000000");
+          pxRect(ctx, 62, 50, 4, 6, "#000000");
+          break;
+        case "fridge_obj":
+          pxRect(ctx, 16, 20, 64, 54, "#1a1047");
+          pxRect(ctx, 16, 20, 64, 4, "#00f0ff");
+          pxRect(ctx, 20, 38, 56, 3, "#80d8ff");
+          pxRect(ctx, 20, 56, 56, 3, "#80d8ff");
+          pxCircle(ctx, 34, 32, 5, "#ff4da6");
+          pxCircle(ctx, 58, 32, 5, "#ffd54f");
+          pxCircle(ctx, 46, 50, 5, "#00e676");
+          break;
+        default:
+          drawFancyPlate();
+          pxCircle(ctx, 48, 44, 16, "#ff85c1");
+          break;
+      }
+    }
+
+    /*************************************************************************
+     * 5. 3120x440 超細膩 2000s《明星志願》級全景店面引擎
+     *************************************************************************/
+    const WORLD_W = 3120;
+    const WORLD_H = 440;
+    const offscreenWorldCanvas = document.createElement("canvas");
+    offscreenWorldCanvas.width = WORLD_W;
+    offscreenWorldCanvas.height = WORLD_H;
+
+    const JUKEBOX_RECT = { x: 936, y: 175, w: 96, h: 195 };
+    const MAP_RECT     = { x: 2568, y: 54, w: 192, h: 126 };
+    const CASTLE_RECT  = { x: 2882, y: 38, w: 192, h: 102 };
+    const CLERKS_RECT  = { x: 1310, y: 95, w: 320, h: 175 };
+
+    // 10 個店內互動小卡物件（橘貓 S34 與白貓 S46 在 SHOP_CATS 中，其餘 8 個在 SCENE_OBJECTS）
+    const SCENE_OBJECTS = [
+      { id: "vinyl",     code: "S27", name: "點唱機上方黑膠唱片", x: 944,  y: 84,  w: 80,  h: 78 },
+      { id: "umbrella",  code: "S23", name: "門口傘架",           x: 1126, y: 205, w: 50,  h: 118 },
+      { id: "phone",     code: "S13", name: "直立式設計感公用電話亭", x: 1182, y: 84,  w: 74,  h: 242 },
+      { id: "fridge",    code: "S47", name: "櫃檯甜點冰櫃",       x: 1725, y: 212, w: 360, h: 178 },
+      { id: "bookplant", code: "S07", name: "書櫃與盆栽",         x: 2440, y: 58,  w: 126, h: 240 },
+      { id: "worldmap",  code: "S14", name: "世界地圖",           x: 2572, y: 192, w: 188, h: 96 },
+      { id: "calendar",  code: "S29", name: "牆上復古日曆",       x: 2776, y: 74,  w: 84,  h: 112 },
+      { id: "piano",     code: "S36", name: "角落古典鋼琴",       x: 2882, y: 146, w: 195, h: 180 }
+    ];
+
+    // 店內 8 隻不同花色貓咪（白貓與橘貓分開配置、櫃檯黑貓在吧檯檯面上、甜點櫃上方貓樂園新增 3 隻貓咪）
+    const SHOP_CATS = [
+      { id: "cat2", name: "雪白貓・雪球",       cardCode: "S46", x: 2042, y: 146, w: 50, h: 42, breed: "white",         reaction: "咪嗚！（雪球在貓樂園的貓抓柱旁歪著頭眨眨異色瞳，遞給你一張〈後巷的白貓〉小卡！）" },
+      { id: "cat1", name: "橘虎斑貓・柑仔",     cardCode: "S34", x: 432,  y: 236, w: 50, h: 42, breed: "orange",        reaction: "喵嗚～（柑仔在窗邊第3桌優雅地回眸，腳邊掉出一張〈後巷的橘貓〉小卡！）" },
+      { id: "cat3", name: "奶油暹羅貓・慕斯",   cardCode: null,  x: 1084, y: 252, w: 50, h: 40, breed: "siamese",       reaction: "呼嚕呼嚕～（慕斯聽著點唱機的 City Pop 輕輕搖晃尾巴 ♪）" },
+      { id: "cat4", name: "櫃檯店長黑貓・黑糖", cardCode: null,  x: 1582, y: 172, w: 50, h: 42, breed: "black_counter", reaction: "喵！（坐在吧檯檯面上的店長黑糖用肉球拍了拍桌面，歡迎你來吃甜點 ♥）" },
+      { id: "cat6", name: "三花貓・花見",       cardCode: null,  x: 1796, y: 126, w: 50, h: 40, breed: "calico",        reaction: "喵～♪（花見在貓樂園的高空跳台上開心地撥弄垂吊星星玩具！）" },
+      { id: "cat7", name: "玳瑁貓・琥珀",       cardCode: null,  x: 1922, y: 80,  w: 50, h: 40, breed: "tortie",        reaction: "呼嚕嚕⋯⋯（琥珀正窩在貓樂園的透明太空艙吊床裡翻肚肚曬霓虹光 ✦）" },
+      { id: "cat8", name: "藍灰英短・霧藍",     cardCode: null,  x: 484,  y: 236, w: 50, h: 40, breed: "blue",          reaction: "喵嗚！（霧藍和柑仔坐在窗邊第3桌，一起望著窗外的夜景 ♪）" },
+      { id: "cat5", name: "銀灰賓士貓・銀星",   cardCode: null,  x: 2394, y: 246, w: 50, h: 40, breed: "tuxedo",        reaction: "喵嗚！（銀星正專注盯著街機螢幕上的太空戰機閃爍 ✦）" }
+    ];
+
+    const CAT_PLACES = {
+      cat1: "窗邊第 3 桌", cat8: "窗邊第 3 桌", cat3: "點唱機旁的沙發", cat4: "中央吧檯",
+      cat6: "貓樂園・高空跳台", cat7: "貓樂園・透明吊床", cat2: "貓樂園・貓抓柱", cat5: "電子遊戲區"
+    };
+    const OBJECT_REPEAT_REACTIONS = {
+      vinyl: "你輕輕拂過唱片封套，熟悉的旋律還在店裡流轉。",
+      umbrella: "傘架裡的傘都安穩地靠著，等著下一場雨。",
+      phone: "你拿起話筒，聽見輕輕的撥號聲，又把它放回。",
+      fridge: "冷氣從冰櫃邊緣溢出，甜點正安靜地排隊。",
+      bookplant: "你翻過幾頁書，盆栽的葉子在霓虹裡輕輕發亮。",
+      worldmap: "你的指尖在地圖上旅行，停在一座還沒去過的城市。",
+      calendar: "日曆又翻過一格，今晚依然適合慢慢吃甜點。",
+      piano: "你輕按琴鍵，清亮的音符落在店裡。"
+    };
+    let metCats = new Set();
+    const pendingDiscoveries = new Set();
+
+    function updateCatRosterCount() {
+      document.getElementById("cat-roster-count").textContent = `${metCats.size}/${SHOP_CATS.length}`;
+      document.getElementById("cat-roster-progress").textContent = metCats.size === SHOP_CATS.length
+        ? "8 / 8，全部打過招呼了！今晚的貓咪都認識你囉。"
+        : `已打招呼 ${metCats.size} / ${SHOP_CATS.length}`;
+    }
+
+    function updateShelfNavigation(id) {
+      const shelf = document.getElementById(id);
+      if (!shelf) return;
+      const end = shelf.scrollWidth - shelf.clientWidth;
+      document.querySelector(`[data-shelf="${id}"][data-direction="-1"]`).disabled = shelf.scrollLeft <= 2;
+      document.querySelector(`[data-shelf="${id}"][data-direction="1"]`).disabled = shelf.scrollLeft >= end - 2;
+    }
+
+    function scrollShelf(id, direction) {
+      const shelf = document.getElementById(id);
+      const step = (shelf.firstElementChild?.getBoundingClientRect().width || 148) + 10;
+      shelf.scrollBy({left: direction * step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    }
+
+    function openCatRosterModal() {
+      playSelectSFX();
+      updateCatRosterCount();
+      const grid = document.getElementById("cat-roster-grid");
+      grid.innerHTML = "";
+      SHOP_CATS.slice().sort((a, b) => a.x - b.x).forEach(cat => {
+        const met = metCats.has(cat.id);
+        const [breed, name] = cat.name.split("・");
+        const card = document.createElement("article");
+        card.className = `cat-roster-card${met ? " met" : ""}`;
+        card.dataset.catId = cat.id;
+        card.innerHTML = `<canvas width="96" height="68" class="cat-roster-portrait pixel-canvas" aria-hidden="true"></canvas>
+          <h3 class="cat-roster-name">${name}</h3><p class="cat-roster-breed">${breed}</p>
+          <p class="cat-roster-place">${CAT_PLACES[cat.id]}</p>
+          <p class="cat-roster-status">${met ? "✓ 已打招呼" : "還沒打招呼"}</p>
+          <button type="button" class="pixel-btn-secondary py-1.5 px-3 text-xs">去找${name} ↗</button>`;
+        const ctx = card.querySelector("canvas").getContext("2d");
+        ctx.scale(1.5, 1.5);
+        drawInteractiveShopCat(ctx, { ...cat, x: 10, y: 8 }, 0);
+        card.querySelector("button").onclick = () => guideToCat(cat.id);
+        grid.appendChild(card);
+      });
+      document.getElementById("cat-roster-modal").classList.remove("hidden");
+      grid.scrollLeft = 0;
+      updateShelfNavigation("cat-roster-grid");
+    }
+
+    function closeCatRosterModal() {
+      document.getElementById("cat-roster-modal").classList.add("hidden");
+    }
+
+    function guideToCat(catId) {
+      const cat = SHOP_CATS.find(c => c.id === catId);
+      if (!cat) return;
+      closeCatRosterModal();
+      const moveToCat = () => {
+        const center = cat.x + cat.w / 2;
+        targetCameraX = Math.max(0, Math.min(WORLD_W - viewW, center - viewW / 2));
+        document.getElementById("scene-pan-slider").value = String(Math.round(targetCameraX));
+        updateZoneLabelText(center);
+        setTimeout(() => spawnSceneBubble(center, cat.y - 10, `🐾 ${cat.name.split("・")[1]}在這裡！點一下，和牠打招呼吧。`), 550);
+      };
+      if (!doorOpened) {
+        openGlassDoorsAndEnter();
+        setTimeout(moveToCat, 1200);
+      } else moveToCat();
+    }
+
+    let cameraX = 1245;
+    let targetCameraX = 1245;
+    let viewW = 440;
+    let shopAnimTick = 0;
+    let isDraggingScene = false;
+    let scenePointerId = null;
+    let dragStartX = 0;
+    let cameraStartX = 0;
+    let dragMovedDist = 0;
+    let doorOpened = false;
+
+    function updateViewportMetrics() {
+      const vp = document.getElementById("scene-viewport");
+      const canvas = document.getElementById("shop-scene-canvas");
+      if (vp && canvas) {
+        const previousCenter = targetCameraX + viewW / 2;
+        const aspect = vp.clientWidth / Math.max(1, vp.clientHeight);
+        viewW = Math.max(160, Math.min(WORLD_W, Math.round(WORLD_H * aspect)));
+        canvas.width = viewW;
+        canvas.height = WORLD_H;
+        const maxCamera = Math.max(0, WORLD_W - viewW);
+        targetCameraX = Math.max(0, Math.min(maxCamera, previousCenter - viewW / 2));
+        cameraX = Math.max(0, Math.min(maxCamera, cameraX));
+      }
+      const slider = document.getElementById("scene-pan-slider");
+      if (slider) {
+        slider.max = String(Math.max(0, WORLD_W - viewW));
+        slider.value = String(Math.round(targetCameraX));
+      }
+      updateZoneLabelText(targetCameraX + viewW / 2);
+      const cLogo = document.querySelector("#header-logo-icon canvas");
+      if (cLogo) {
+        const hCtx = cLogo.getContext("2d");
+        hCtx.clearRect(0, 0, 28, 28);
+        pxRect(hCtx, 4, 10, 20, 14, "#2c1e78");
+        pxRect(hCtx, 4, 13, 20, 2, "#ff6b9d");
+        pxRect(hCtx, 4, 18, 20, 2, "#ff6b9d");
+        pxCircle(hCtx, 11, 8, 3, "#e040fb");
+        pxRect(hCtx, 16, 3, 2, 7, "#ff9ed2");
+        pxRect(hCtx, 20, 4, 2, 6, "#ff9ed2");
+      }
+    }
+
+    function onSliderInput(val) {
+      const maxCam = Math.max(0, WORLD_W - viewW);
+      targetCameraX = Math.max(0, Math.min(maxCam, Number(val)));
+      updateZoneLabelText(targetCameraX + viewW / 2);
+    }
+
+    function updateZoneLabelText(centerX) {
+      const labelEl = document.getElementById("slider-zone-label");
+      if (!labelEl) return;
+      let zoneName = "中央吧檯";
+      if (centerX < 520) zoneName = "靠窗景觀座";
+      else if (centerX < 900) zoneName = "靠牆沙發座";
+      else if (centerX < 1210) zoneName = "點唱機與電話亭";
+      else if (centerX < 1720) zoneName = "中央吧檯";
+      else if (centerX < 2120) zoneName = "貓樂園・甜點冰櫃";
+      else if (centerX < 2440) zoneName = "Y2K 電子遊戲區";
+      else zoneName = "書櫃・地圖・鋼琴";
+      labelEl.textContent = `📍 ${zoneName}`;
+      const slider = document.getElementById("scene-pan-slider");
+      if (slider) slider.setAttribute("aria-valuetext", zoneName);
+    }
+
+    function panCameraBy(dx) {
+      playSelectSFX();
+      const maxCam = Math.max(0, WORLD_W - viewW);
+      targetCameraX = Math.max(0, Math.min(maxCam, targetCameraX + dx));
+      const slider = document.getElementById("scene-pan-slider");
+      if (slider) slider.value = String(Math.round(targetCameraX));
+      updateZoneLabelText(targetCameraX + viewW / 2);
+    }
+
+    function centerCameraImmediate() {
+      const maxCam = Math.max(0, WORLD_W - viewW);
+      targetCameraX = Math.max(0, Math.min(maxCam, Math.round(1465 - viewW / 2)));
+      cameraX = targetCameraX;
+      const slider = document.getElementById("scene-pan-slider");
+      if (slider) slider.value = String(Math.round(targetCameraX));
+      updateZoneLabelText(1465);
+    }
+
+    function centerCameraSmooth() {
+      playSelectSFX();
+      const maxCam = Math.max(0, WORLD_W - viewW);
+      targetCameraX = Math.max(0, Math.min(maxCam, Math.round(1465 - viewW / 2)));
+      const slider = document.getElementById("scene-pan-slider");
+      if (slider) slider.value = String(Math.round(targetCameraX));
+      updateZoneLabelText(1465);
+    }
+
+    // 智慧防遮擋氣泡：確保點唱機、貓咪或物件彈出訊息完全在畫面可視範圍內且高於浮標
+    function spawnSceneBubble(worldX, worldY, htmlText) {
+      const vp = document.getElementById("scene-viewport");
+      const layer = document.getElementById("cat-bubble-layer");
+      if (!vp || !layer) return;
+
+      // 先清除舊氣泡，避免重疊遮擋
+      layer.innerHTML = "";
+
+      const rect = vp.getBoundingClientRect();
+      const rawScreenX = ((worldX - cameraX) / viewW) * rect.width;
+      const rawScreenY = (worldY / WORLD_H) * rect.height;
+
+      const bubble = document.createElement("div");
+      bubble.className = "cat-reaction-bubble";
+      bubble.innerHTML = htmlText;
+      layer.appendChild(bubble);
+      const halfWidth = bubble.offsetWidth / 2;
+      bubble.style.left = `${Math.max(halfWidth + 8, Math.min(rect.width - halfWidth - 8, rawScreenX))}px`;
+      bubble.style.top = `${Math.max(bubble.offsetHeight + 8, Math.min(rect.height - 12, rawScreenY))}px`;
+
+      setTimeout(() => {
+        if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+      }, Math.min(6500, Math.max(3200, bubble.textContent.length * 70)));
+    }
+
+    function triggerCatInteraction(cat) {
+      metCats.add(cat.id);
+      try { localStorage.setItem("nst_met_cats", JSON.stringify(Array.from(metCats))); } catch (e) {}
+      updateCatRosterCount();
+      playCatMeowSFX(cat.breed === "white" ? 860 : 680);
+      if (cat.cardCode && collectedCards.has(cat.cardCode)) {
+        const reaction = cat.breed === "white"
+          ? "咪嗚～雪球歪著頭向你眨眨異色瞳，輕輕把爪子搭在貓抓柱上。"
+          : "喵嗚～柑仔和霧藍一起望向窗外，尾巴悠閒地晃著。";
+        spawnSceneBubble(cat.x + cat.w / 2, cat.y - 10, `🐾 ${cat.name}：${reaction}<br>（散文小卡已放入收集冊）`);
+        return;
+      }
+      if (cat.cardCode && pendingDiscoveries.has(cat.cardCode)) return;
+      spawnSceneBubble(cat.x + cat.w / 2, cat.y - 10, `🐾 ${cat.name}：${cat.reaction}`);
+      if (cat.cardCode) {
+        pendingDiscoveries.add(cat.cardCode);
+        setTimeout(() => {
+          pendingDiscoveries.delete(cat.cardCode);
+          showObjectDiscoveryCard(cat.cardCode, cat.name);
+        }, 420);
+      }
+    }
+
+    function triggerSceneObjectInteraction(obj) {
+      playSelectSFX();
+      if (collectedCards.has(obj.code)) {
+        spawnSceneBubble(obj.x + obj.w / 2, Math.max(70, obj.y), `${OBJECT_REPEAT_REACTIONS[obj.id]}<br>（散文小卡已放入收集冊）`);
+        return;
+      }
+      if (pendingDiscoveries.has(obj.code)) return;
+      pendingDiscoveries.add(obj.code);
+      spawnSceneBubble(obj.x + obj.w / 2, Math.max(70, obj.y), `<span style="color:#00f0ff;">✦ 發現小卡 ✦</span> 【${obj.name}】夾著〈${CARD_DATA[obj.code].title}〉！`);
+      setTimeout(() => {
+        pendingDiscoveries.delete(obj.code);
+        showObjectDiscoveryCard(obj.code, obj.name);
+      }, 320);
+    }
+
+    function resumeDialogueFromClerks() {
+      if (!isThinkingStandby) return;
+      isThinkingStandby = false;
+      playSelectSFX();
+      document.getElementById("clerk-restart-hotspot").classList.add("hidden");
+      centerCameraSmooth();
+      renderQuestion("Q1");
+    }
+
+    // ================= 2000s《明星志願》級超細膩場景繪製函式群 =================
+    function drawPanoramicNightWindow(ctx, x, y, w, h, tick) {
+      pxRect(ctx, x, y, w, h, "#08041e");
+      pxDither(ctx, x + 4, y + 4, w - 8, h - 8, "#0d072e", "#18104d", 4);
+      // 遠方東京/台北星夜大樓天際線
+      const buildings = [
+        { bx: 16, bw: 48, bh: 82, col: "#1d1352" },
+        { bx: 70, bw: 64, bh: 114, col: "#271969" },
+        { bx: 140, bw: 54, bh: 74, col: "#1a1047" },
+        { bx: 200, bw: 78, bh: 122, col: "#2d1c75" },
+        { bx: 284, bw: 60, bh: 90, col: "#201457" },
+        { bx: 350, bw: 74, bh: 104, col: "#29186b" },
+        { bx: 430, bw: 66, bh: 78, col: "#1b1147" }
+      ];
+      buildings.forEach((b, idx) => {
+        pxRect(ctx, x + b.bx, y + h - b.bh - 6, b.bw, b.bh, b.col);
+        pxRect(ctx, x + b.bx, y + h - b.bh - 6, b.bw, 2, "#7c4dff");
+        for (let wy = y + h - b.bh + 6; wy < y + h - 14; wy += 11) {
+          for (let wx = x + b.bx + 7; wx < x + b.bx + b.bw - 9; wx += 11) {
+            const lit = ((wx + wy + idx) % 4 !== 0);
+            pxRect(ctx, wx, wy, 5, 6, lit ? ((wx % 2 === 0) ? "#ff9ed2" : "#00f0ff") : "#11082e");
+          }
+        }
+      });
+      // 粉紫弦月、星雲與動態流星
+      pxCircle(ctx, x + 96, y + 42, 20, "rgba(255, 158, 210, 0.22)");
+      pxCircle(ctx, x + 96, y + 42, 15, "#ff9ed2");
+      pxCircle(ctx, x + 103, y + 38, 13, "#0d072e");
+      const meteorX = (tick * 4) % 460;
+      if (meteorX < 180) {
+        pxRect(ctx, x + 380 - meteorX, y + 22 + Math.floor(meteorX * 0.2), 14, 2, "#ffffff");
+        pxRect(ctx, x + 394 - meteorX, y + 20 + Math.floor(meteorX * 0.2), 10, 1, "#00f0ff");
+      }
+      if (tick % 40 < 28) {
+        pxStar(ctx, x + 260, y + 28, 3, "#00f0ff");
+        pxStar(ctx, x + 415, y + 42, 3, "#ff9ed2");
+      }
+      // 歐式拱窗細框與霓虹燈條
+      pxRect(ctx, x, y, w, 6, "#e2b8ff");
+      pxRect(ctx, x, y + h - 6, w, 6, "#00f0ff");
+      pxRect(ctx, x, y, 6, h, "#e2b8ff");
+      pxRect(ctx, x + w - 6, y, 6, h, "#e2b8ff");
+      pxRect(ctx, x + Math.floor(w / 3), y, 4, h, "#9c6ade");
+      pxRect(ctx, x + Math.floor((w * 2) / 3), y, 4, h, "#9c6ade");
+    }
+
+    function drawWindowBoothTableWithTwoLadies(ctx, x, y, tick) {
+      // 天鵝絨雙人卡座沙發
+      pxRect(ctx, x, y + 14, 30, 62, "#6a1b9a");
+      pxRect(ctx, x + 3, y + 17, 24, 54, "#8e24aa");
+      pxRect(ctx, x + 112, y + 14, 30, 62, "#6a1b9a");
+      pxRect(ctx, x + 115, y + 17, 24, 54, "#8e24aa");
+
+      const chatNod = Math.floor((tick % 40) / 20);
+      // 左側長捲髮女性顧客
+      pxCircle(ctx, x + 36, y - 2 + chatNod, 12, "#2a124c");
+      pxRect(ctx, x + 26, y - 2 + chatNod, 20, 24, "#2a124c");
+      pxRect(ctx, x + 30, y - 4 + chatNod, 14, 14, "#ffe4d6");
+      pxRect(ctx, x + 39, y + 1 + chatNod, 3, 3, "#240c4c");
+      pxRect(ctx, x + 26, y + 12, 22, 38, "#ff4da6");
+      pxRect(ctx, x + 30, y + 15, 16, 10, "#ff9ed2");
+
+      // 右側俏麗短髮女性顧客
+      pxCircle(ctx, x + 104, y - 2, 12, "#4a2511");
+      pxRect(ctx, x + 96, y - 4, 14, 14, "#ffe4d6");
+      pxRect(ctx, x + 99, y + 1, 3, 3, "#240c4c");
+      pxRect(ctx, x + 92, y + 12, 22, 38, "#00acc1");
+      pxRect(ctx, x + 96, y + 15, 16, 10, "#80deea");
+
+      // 胡桃木鑲金餐桌與雙份草莓百匯聖代
+      pxRect(ctx, x + 36, y + 32, 70, 7, "#ff9ed2");
+      pxRect(ctx, x + 38, y + 34, 66, 3, "#ffffff");
+      pxRect(ctx, x + 67, y + 39, 8, 37, "#9c6ade");
+      pxRect(ctx, x + 52, y + 72, 38, 4, "#e2b8ff");
+
+      // 兩杯精緻百匯聖代
+      pxRect(ctx, x + 52, y + 22, 10, 10, "#e1bee7");
+      pxCircle(ctx, x + 57, y + 20, 5, "#ff4da6");
+      pxCircle(ctx, x + 57, y + 15, 2, "#ff1744");
+
+      pxRect(ctx, x + 80, y + 22, 10, 10, "#e1bee7");
+      pxCircle(ctx, x + 85, y + 20, 5, "#00f0ff");
+      pxCircle(ctx, x + 85, y + 15, 2, "#ff1744");
+    }
+
+    function drawWindowBoothSet(ctx, x, y, tick, seatNum) {
+      pxRect(ctx, x, y + 14, 30, 62, "#512da8");
+      pxRect(ctx, x + 3, y + 17, 24, 54, "#673ab7");
+      pxRect(ctx, x + 112, y + 14, 30, 62, "#512da8");
+      pxRect(ctx, x + 115, y + 17, 24, 54, "#673ab7");
+      pxRect(ctx, x + 36, y + 32, 70, 7, "#d4b2ff");
+      pxRect(ctx, x + 67, y + 39, 8, 37, "#7c4dff");
+      pxRect(ctx, x + 52, y + 72, 38, 4, "#c59bff");
+      // 蕾絲復古小桌燈
+      pxCircle(ctx, x + 71, y + 18, 12, "rgba(255, 133, 193, 0.2)");
+      pxRect(ctx, x + 63, y + 14, 16, 10, "#ff85c1");
+      pxRect(ctx, x + 61, y + 22, 20, 3, "#ffffff");
+      pxRect(ctx, x + 69, y + 25, 4, 7, "#ffe082");
+    }
+
+    function drawWallArtAndSconces(ctx, x, y, tick) {
+      for (let i = 0; i < 3; i++) {
+        const px = x + i * 105;
+        pxRect(ctx, px, y, 70, 86, "#d4b2ff");
+        pxRect(ctx, px + 3, y + 3, 64, 80, "#140b38");
+        if (i === 0) {
+          // 土星 Y2K 海報
+          pxCircle(ctx, px + 35, y + 43, 16, "#ff4da6");
+          pxRect(ctx, px + 14, y + 41, 42, 4, "#00f0ff");
+        } else if (i === 1) {
+          // 切片蛋糕海報
+          pxRect(ctx, px + 20, y + 30, 30, 26, "#392775");
+          pxRect(ctx, px + 20, y + 38, 30, 4, "#ff85c1");
+          pxCircle(ctx, px + 35, y + 26, 5, "#ff1744");
+        } else {
+          // 新月海報
+          pxCircle(ctx, px + 35, y + 43, 16, "#00f0ff");
+          pxCircle(ctx, px + 41, y + 39, 14, "#140b38");
+        }
+        // 壁燈光暈
+        pxCircle(ctx, px + 88, y + 32, 14, "rgba(255, 235, 59, 0.22)");
+        pxCircle(ctx, px + 88, y + 32, 6, "#fff59d");
+        pxRect(ctx, px + 85, y + 38, 6, 8, "#d4b2ff");
+      }
+    }
+
+    function drawWallBoothWithMaleCustomer(ctx, x, y, tick) {
+      // 靠牆菱格紋長沙發
+      pxRect(ctx, x, y + 6, 284, 72, "#4a1c8c");
+      pxDither(ctx, x + 6, y + 12, 272, 46, "#6a1b9a", "#311b92", 4);
+      pxRect(ctx, x, y + 6, 284, 4, "#ff9ed2");
+
+      // 2000s《明星志願》風文青男顧客（戴眼鏡看書品咖啡）
+      const mx = x + 122;
+      const my = y - 10;
+      const pageFlip = Math.floor((tick % 90) / 45);
+      pxRect(ctx, mx + 6, my, 24, 11, "#1a0f3d");
+      pxRect(ctx, mx + 4, my + 5, 28, 8, "#291863");
+      pxRect(ctx, mx + 8, my + 10, 20, 16, "#ffe0d2");
+      pxRect(ctx, mx + 10, my + 14, 7, 4, "#00f0ff");
+      pxRect(ctx, mx + 19, my + 14, 7, 4, "#00f0ff");
+      pxRect(ctx, mx + 2, my + 26, 32, 36, "#00838f");
+      pxRect(ctx, mx + 10, my + 26, 16, 36, "#e0f7fa");
+      // 手中拿著《神不吃甜點吧》閱讀
+      pxRect(ctx, mx + 18, my + 32 + pageFlip, 18, 14, "#1c236e");
+      pxRect(ctx, mx + 20, my + 35 + pageFlip, 14, 3, "#ff85c1");
+
+      // 長桌與下午茶杯組
+      pxRect(ctx, x + 28, y + 48, 228, 8, "#ff85c1");
+      pxRect(ctx, x + 30, y + 50, 224, 3, "#ffffff");
+      pxRect(ctx, x + 70, y + 56, 8, 34, "#9c6ade");
+      pxRect(ctx, x + 198, y + 56, 8, 34, "#9c6ade");
+      pxRect(ctx, x + 105, y + 38, 10, 10, "#ffffff");
+      pxRect(ctx, x + 155, y + 36, 18, 12, "#ff9ed2");
+    }
+
+    function drawVinylDisplayAboveJukebox(ctx, x, y, tick) {
+      pxRect(ctx, x, y, 80, 74, "#261259");
+      pxRect(ctx, x, y, 80, 4, "#00f0ff");
+      pxRect(ctx, x, y + 70, 80, 4, "#ff85c1");
+      pxCircle(ctx, x + 40, y + 37, 25, "#110726");
+      pxCircle(ctx, x + 40, y + 37, 19, "#24114d");
+      pxCircle(ctx, x + 40, y + 37, 9, "#ff4da6");
+      pxCircle(ctx, x + 40, y + 37, 3, "#ffffff");
+      if (tick % 30 < 15) pxStar(ctx, x + 64, y + 18, 3, "#00f0ff");
+    }
+
+    function drawInteractiveJukebox(ctx, x, y, tick, isPlaying = bgmEnabled) {
+      // 華麗 Y2K 圓拱霓虹點唱機
+      pxCircle(ctx, x + 46, y + 40, 46, "#ff4da6");
+      pxCircle(ctx, x + 46, y + 40, 40, "#00f0ff");
+      pxCircle(ctx, x + 46, y + 40, 34, "#1a0c42");
+      pxRect(ctx, x, y + 40, 92, 148, "#ff4da6");
+      pxRect(ctx, x + 4, y + 42, 84, 142, "#241159");
+      pxRect(ctx, x + 10, y + 46, 72, 132, "#140836");
+      // 音響動態頻譜
+      pxRect(ctx, x + 14, y + 48, 64, 46, "#09031c");
+      for (let b = 0; b < 7; b++) {
+        const bh = isPlaying ? (10 + ((tick * 3 + b * 11) % 30)) : 6;
+        pxRect(ctx, x + 18 + b * 8, y + 90 - bh, 6, bh, b % 2 === 0 ? "#00f0ff" : "#ff4da6");
+      }
+      pxRect(ctx, x + 16, y + 102, 60, 14, "#ff85c1");
+      pxRect(ctx, x + 16, y + 122, 60, 48, "#311b92");
+      // 飄浮音符
+      if (isPlaying) {
+        ctx.font = "bold 14px monospace";
+        ctx.fillStyle = tick % 20 < 10 ? "#00f0ff" : "#ff9ed2";
+        ctx.fillText("♪", x + 12, y - 6 - (tick % 18));
+        ctx.fillText("♫", x + 74, y - 2 - ((tick + 9) % 18));
+      }
+    }
+
+    function drawForegroundLavaLamp(ctx, x, y, tick) {
+      pxRect(ctx, x, y, 26, 62, "#3b1c7a");
+      pxRect(ctx, x + 4, y + 8, 18, 42, "#1a093b");
+      const by = Math.round(Math.sin(tick * 0.08) * 11);
+      pxCircle(ctx, x + 13, y + 28 + by, 6, "#ff4da6");
+      pxCircle(ctx, x + 13, y + 20 - by, 4, "#00f0ff");
+    }
+
+    function drawLoungeSofaArea(ctx, x, y, tick) {
+      pxRect(ctx, x, y + 8, 82, 52, "#5e1fa6");
+      pxRect(ctx, x + 6, y + 14, 70, 36, "#7c4dff");
+      pxRect(ctx, x + 12, y + 18, 24, 18, "#ff9ed2");
+    }
+
+    function drawUmbrellaStandNearEntrance(ctx, x, y, tick) {
+      pxRect(ctx, x, y + 28, 38, 78, "#28165c");
+      pxRect(ctx, x + 3, y + 32, 32, 70, "#391e7a");
+      pxRect(ctx, x, y + 28, 38, 5, "#00f0ff");
+      pxRect(ctx, x, y + 64, 38, 3, "#ffd54f");
+      pxRect(ctx, x, y + 101, 38, 5, "#ff85c1");
+      // 三把精緻蕾絲與霓虹長傘
+      pxRect(ctx, x + 7, y, 5, 32, "#ff4da6");
+      pxRect(ctx, x + 7, y, 12, 5, "#ff4da6");
+      pxRect(ctx, x + 18, y + 8, 4, 24, "#ffd54f");
+      pxRect(ctx, x + 18, y + 8, 9, 4, "#ffd54f");
+      pxRect(ctx, x + 26, y + 4, 5, 28, "#00f0ff");
+      pxRect(ctx, x + 26, y + 4, 11, 5, "#00f0ff");
+    }
+
+    // 華麗風騷標準字招牌繪製器（讓吧檯招牌與開場 Logo 同樣風騷閃耀！）
+    function drawFlamboyantLogoBanner(ctx, x, y, w, h, tick, textStr = "神不吃甜點Bar", fontSize = 27) {
+      // 外層華麗霓虹燈箱與金屬斜角邊框
+      pxRect(ctx, x - 3, y - 3, w + 6, h + 6, "#09031c");
+      pxRect(ctx, x, y, w, h, "#140836");
+      pxDither(ctx, x + 4, y + 4, w - 8, h - 8, "#261466", "#006982", 2);
+
+      // 雙色霓虹邊框 + 動態跑馬燈泡
+      pxRect(ctx, x, y, w, 3, "#ff85c1");
+      pxRect(ctx, x, y + h - 3, w, 3, "#00f0ff");
+      pxRect(ctx, x, y, 3, h, "#ff85c1");
+      pxRect(ctx, x + w - 3, y, 3, h, "#00f0ff");
+
+      for (let bx = x + 8; bx < x + w - 6; bx += 14) {
+        const bulbOn = ((Math.floor(tick / 6) + Math.floor(bx / 14)) % 2 === 0);
+        pxRect(ctx, bx, y + 1, 3, 2, bulbOn ? "#ffffff" : "#ff4da6");
+        pxRect(ctx, bx, y + h - 3, 3, 2, bulbOn ? "#00f0ff" : "#ffffff");
+      }
+
+      // 雙層星軌橢圓光環
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 158, 210, 0.78)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + h / 2, w * 0.44, h * 0.37, -0.07, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + h / 2, w * 0.41, h * 0.32, 0.06, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 左側小切片蛋糕像素徽章 & 右側閃耀皇冠星芒
+      pxRect(ctx, x + 10, y + 10, 16, 12, "#2c1e78");
+      pxRect(ctx, x + 10, y + 13, 16, 2, "#ff6b9d");
+      pxRect(ctx, x + 10, y + 18, 16, 2, "#ff6b9d");
+      pxCircle(ctx, x + 15, y + 8, 2, "#ff1744");
+      pxRect(ctx, x + 20, y + 4, 2, 6, "#ff9ed2");
+      pxRect(ctx, x + 23, y + 5, 2, 5, "#ff9ed2");
+
+      pxStar(ctx, x + w - 16, y + 12, 4, (tick % 20 < 10) ? "#00f0ff" : "#ff9ed2");
+      pxStar(ctx, x + 18, y + h - 10, 3, (tick % 20 < 10) ? "#ffef85" : "#00f0ff");
+
+      // 3D 立體斜角陰影 + 華麗金屬漸層字體 + 動態流光掃描
+      ctx.save();
+      ctx.font = `bold ${fontSize}px 'DotGothic16', 'Noto Sans TC', monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const cx = x + w / 2 + 4;
+      const cy = y + h / 2 + 1;
+
+      for (let d = 4; d >= 1; d--) {
+        ctx.fillStyle = d > 2 ? "#0d0424" : "#8e24aa";
+        ctx.fillText(textStr, cx + d, cy + d);
+      }
+
+      const grad = ctx.createLinearGradient(0, y + 6, 0, y + h - 6);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.42, "#ffb8e0");
+      grad.addColorStop(0.58, "#ff4081");
+      grad.addColorStop(1, "#00f0ff");
+      ctx.fillStyle = grad;
+      ctx.fillText(textStr, cx, cy);
+
+      // 動態流光掃描光束
+      const shineX = x + ((tick * 4) % (w + 80)) - 40;
+      ctx.beginPath();
+      ctx.rect(shineX, y + 2, 22, h - 4);
+      ctx.clip();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(textStr, cx, cy);
+      ctx.restore();
+    }
+
+    // 具設計感的直立式復古公用電話亭 (S13 電話未撥出)
+    function drawDesignerStandingPhoneBooth(ctx, x, y, tick) {
+      // 電話亭底部大理石基座與柔和地燈光暈
+      pxCircle(ctx, x + 35, y + 236, 38, "rgba(255, 77, 166, 0.18)");
+      pxRect(ctx, x - 4, y + 228, 78, 10, "#ffd54f");
+      pxRect(ctx, x - 2, y + 230, 74, 4, "#fff8e1");
+
+      // 圓拱形歐式皇冠頂罩 (Crown Dome)
+      pxCircle(ctx, x + 35, y + 26, 33, "#ad1457");
+      pxCircle(ctx, x + 35, y + 26, 29, "#ec407a");
+      pxCircle(ctx, x + 35, y + 24, 22, "#ff80ab");
+      // 頂部金色星芒天線裝飾
+      pxRect(ctx, x + 33, y - 10, 4, 10, "#ffd54f");
+      pxCircle(ctx, x + 35, y - 12, 4, (tick % 30 < 15) ? "#00f0ff" : "#ffef85");
+
+      // 「TELEPHONE」霓虹發光橫額
+      pxRect(ctx, x - 2, y + 22, 74, 18, "#280e4a");
+      pxRect(ctx, x, y + 24, 70, 14, "#120629");
+      pxRect(ctx, x - 2, y + 22, 74, 2, "#ffd54f");
+      pxRect(ctx, x - 2, y + 38, 74, 2, "#00f0ff");
+      ctx.font = "bold 10px monospace";
+      ctx.fillStyle = (tick % 40 < 32) ? "#00f0ff" : "#ff9ed2";
+      ctx.textAlign = "center";
+      ctx.fillText("TELEPHONE", x + 35, y + 34);
+
+      // 電話亭主體外框（莓果紅 × 玫瑰金鑲邊）
+      pxRect(ctx, x, y + 40, 70, 188, "#c2185b");
+      pxRect(ctx, x + 3, y + 42, 64, 184, "#e91e63");
+      pxRect(ctx, x + 7, y + 46, 56, 176, "#1a0d42");
+
+      // 亭內深藍紫絨布背板與暖光頂燈
+      pxDither(ctx, x + 9, y + 48, 52, 172, "#241259", "#160a38", 2);
+      pxCircle(ctx, x + 35, y + 56, 18, "rgba(255, 238, 88, 0.25)");
+      pxCircle(ctx, x + 35, y + 52, 6, "#fff59d");
+
+      // 亭內直立式復古轉盤公用電話機 (立柱 + 粉紅機身 + 金色轉盤 + 螺旋電話線聽筒)
+      pxRect(ctx, x + 32, y + 132, 6, 86, "#ffd54f");
+      pxRect(ctx, x + 22, y + 126, 26, 5, "#ff85c1");
+      // 電話機本體
+      pxRect(ctx, x + 21, y + 88, 28, 38, "#ff4081");
+      pxRect(ctx, x + 23, y + 90, 24, 34, "#f50057");
+      pxRect(ctx, x + 25, y + 93, 20, 8, "#120629");
+      pxRect(ctx, x + 27, y + 95, 16, 4, "#00f0ff");
+      // 白色復古轉盤
+      pxCircle(ctx, x + 35, y + 112, 8, "#ffffff");
+      pxCircle(ctx, x + 35, y + 112, 3, "#ff4081");
+      // 左側懸掛的復古聽筒與螺旋線
+      const ringShake = (tick % 80 < 12) ? ((tick % 4 < 2) ? -1 : 1) : 0;
+      pxRect(ctx, x + 14 + ringShake, y + 94, 6, 18, "#00f0ff");
+      pxRect(ctx, x + 13 + ringShake, y + 92, 8, 5, "#80deea");
+      pxRect(ctx, x + 13 + ringShake, y + 109, 8, 5, "#80deea");
+      for (let cy = y + 114; cy < y + 132; cy += 4) {
+        pxRect(ctx, x + 16, cy, 3, 2, "#ff9ed2");
+      }
+
+      // 電話亭下半部玫瑰金雕花護板與皇冠徽章
+      pxRect(ctx, x + 7, y + 168, 56, 54, "#ad1457");
+      pxRect(ctx, x + 11, y + 172, 48, 46, "#880e4f");
+      pxRect(ctx, x + 15, y + 176, 40, 38, "#c2185b");
+      pxStar(ctx, x + 35, y + 195, 5, "#ffd54f");
+
+      // 電話亭透明玻璃格柵窗框與玻璃高光
+      pxRect(ctx, x + 34, y + 46, 2, 122, "#ff9ed2");
+      for (let gy = y + 76; gy <= y + 138; gy += 30) {
+        pxRect(ctx, x + 7, gy, 56, 2, "#ff9ed2");
+      }
+      // 玻璃門金色拉把
+      pxRect(ctx, x + 56, y + 115, 4, 22, "#ffd54f");
+    }
+
+    // 吧檯中央：與開場 Logo 一樣風騷的華麗標準字招牌 + Disco 鏡球 + 水晶珠簾 + 雙店員
+    function drawMainBarCenterpiece(ctx, x, tick) {
+      // 1. 兩側加長加密的粉紫×青藍水晶珠簾與流蘇
+      for (let s = 0; s < 8; s++) {
+        const lx = x + 4 + s * 9;
+        const rx = x + 432 + s * 9;
+        const maxLen = 104 - s * 7;
+        for (let by = 6; by < maxLen; by += 7) {
+          const col = (by + s * 7) % 14 === 0 ? "#00f0ff" : "#ff9ed2";
+          pxCircle(ctx, lx, by, 2, col);
+          pxCircle(ctx, rx, by, 2, col);
+        }
+      }
+
+      // 2. 後方義式咖啡吧、歐式酒櫃拱門與寶石利口酒牆
+      pxRect(ctx, x + 18, 56, 470, 148, "#160d42");
+      pxDither(ctx, x + 24, 62, 458, 136, "#22145e", "#140b3b", 4);
+      // 吧檯背景菱格紋霓虹裝飾牆
+      for (let gx = x + 36; gx < x + 468; gx += 32) {
+        pxRect(ctx, gx, 64, 1, 130, "rgba(226, 184, 255, 0.14)");
+      }
+      pxRect(ctx, x + 28, 98, 450, 5, "#ff85c1");
+      pxRect(ctx, x + 28, 144, 450, 5, "#00f0ff");
+
+      // 上下兩排滿滿的彩色寶石利口酒瓶、高腳杯架與糖漿罐
+      const bottleCols = ["#00f0ff", "#ff4da6", "#ffd54f", "#e040fb", "#69f0ae", "#ff80ab", "#80deea"];
+      for (let b = 0; b < 7; b++) {
+        const bx = x + 34 + b * 18;
+        pxRect(ctx, bx, 72, 11, 26, bottleCols[b]);
+        pxRect(ctx, bx + 2, 75, 3, 20, "#ffffff");
+        pxRect(ctx, bx + 3, 66, 5, 6, "#ffe082");
+      }
+      // 右側上層倒掛水晶高腳杯架與發光糖果罐
+      for (let g = 0; g < 5; g++) {
+        const gx = x + 356 + g * 18;
+        pxRect(ctx, gx + 3, 62, 2, 10, "#e1bee7");
+        pxCircle(ctx, gx + 4, 75, 5, "rgba(0, 240, 255, 0.45)");
+      }
+      // 下層義式濃縮咖啡機、磨豆機與冒泡粉紫虹吸壺
+      pxRect(ctx, x + 380, 106, 72, 38, "#392775");
+      pxRect(ctx, x + 384, 110, 64, 8, "#ff85c1");
+      pxRect(ctx, x + 392, 120, 16, 14, "#12082e");
+      pxRect(ctx, x + 420, 120, 16, 14, "#12082e");
+      pxCircle(ctx, x + 356, 130, 9, "#e040fb");
+      pxCircle(ctx, x + 356, 115, 7, "#ff4da6");
+
+      // 3. 頂部中央旋轉像素 Disco 鏡球 + 與開場 Logo 同樣風騷的「神不吃甜點Bar」3D 流光標準字大招牌！
+      pxRect(ctx, x + 252, 0, 4, 10, "#00f0ff");
+      pxCircle(ctx, x + 254, 14, 10, "#e2b8ff");
+      pxDither(ctx, x + 247, 7, 14, 14, "#ffffff", "#00f0ff", 2);
+
+      drawFlamboyantLogoBanner(ctx, x + 102, 14, 304, 54, tick, "神不吃甜點Bar", 28);
+
+      // 4. 兩位 2000s《明星志願》級店員（含細膩五官、眨眼、手沖咖啡與端托盤揮手動作）
+      const breathe = Math.floor((tick % 48) / 24);
+      const blink = (tick % 110) > 103;
+      const waveOffset = Math.round(Math.sin(tick * 0.12) * 5);
+
+      // 男店員 (左側吧檯咖啡師)
+      const mx = x + 118;
+      const my = 122 + breathe;
+      pxRect(ctx, mx + 8, my - 2, 32, 14, "#1c1147");
+      pxRect(ctx, mx + 6, my + 4, 36, 10, "#291863");
+      pxRect(ctx, mx + 10, my + 10, 28, 20, "#ffe0d2");
+      pxRect(ctx, mx + 12, my + 16, 9, 6, "#311b92");
+      pxRect(ctx, mx + 26, my + 16, 9, 6, "#311b92");
+      pxRect(ctx, mx + 21, my + 18, 5, 2, "#311b92");
+      if (!blink) {
+        pxRect(ctx, mx + 15, my + 18, 3, 3, "#ffffff");
+        pxRect(ctx, mx + 29, my + 18, 3, 3, "#ffffff");
+      }
+      pxRect(ctx, mx + 4, my + 30, 40, 52, "#e8eaf6");
+      pxRect(ctx, mx + 10, my + 34, 28, 48, "#311b6e");
+      pxRect(ctx, mx + 19, my + 30, 10, 5, "#ff4081");
+      pxRect(ctx, mx - 10, my + 34 + waveOffset, 16, 8, "#ffe0d2");
+      pxRect(ctx, mx - 22, my + 28 + waveOffset, 14, 14, "#00f0ff");
+      pxRect(ctx, mx - 16, my + 42 + waveOffset, 3, 24, "#ff85c1");
+      pxRect(ctx, mx + 44, my + 24 - waveOffset, 10, 18, "#ffe0d2");
+
+      // 女店員 (右側甜點師：戴莓果貝雷帽、雙側微捲長髮、粉紫圍裙)
+      const fx = x + 332;
+      const fy = 124 + breathe;
+      pxRect(ctx, fx + 8, fy - 6, 32, 9, "#ff4081");
+      pxRect(ctx, fx + 6, fy - 1, 36, 6, "#ec407a");
+      pxRect(ctx, fx + 22, fy - 8, 4, 3, "#ffe082");
+      pxRect(ctx, fx + 6, fy + 4, 36, 28, "#3b1d7a");
+      pxRect(ctx, fx + 10, fy + 10, 28, 20, "#ffe4d6");
+      if (!blink) {
+        pxRect(ctx, fx + 14, fy + 16, 4, 5, "#240c4c");
+        pxRect(ctx, fx + 29, fy + 16, 4, 5, "#240c4c");
+        pxRect(ctx, fx + 14, fy + 16, 2, 2, "#ffffff");
+        pxRect(ctx, fx + 29, fy + 16, 2, 2, "#ffffff");
+      }
+      pxRect(ctx, fx + 12, fy + 22, 4, 2, "#ff80ab");
+      pxRect(ctx, fx + 31, fy + 22, 4, 2, "#ff80ab");
+      pxRect(ctx, fx + 6, fy + 30, 36, 50, "#6a1b9a");
+      pxRect(ctx, fx + 12, fy + 34, 24, 46, "#ff80ab");
+      pxRect(ctx, fx + 19, fy + 30, 10, 5, "#00f0ff");
+      pxRect(ctx, fx - 18, fy + 36, 26, 4, "#e0e0e0");
+      pxRect(ctx, fx - 12, fy + 24, 14, 12, "#2c1e78");
+      pxRect(ctx, fx - 12, fy + 28, 14, 3, "#ff6b9d");
+      pxCircle(ctx, fx - 5, fy + 22, 4, "#ff1744");
+      pxRect(ctx, fx + 42, fy + 22 + waveOffset, 10, 18, "#ffe4d6");
+
+      // 5. 吧檯中央「書封同款雙巧克力棒粉紫切片蛋糕」全息漂浮投影
+      const holoBob = Math.round(Math.sin(tick * 0.08) * 4);
+      const hx = x + 253;
+      const hy = 166 + holoBob;
+      pxRect(ctx, hx - 18, 196, 36, 6, "#4a1c8c");
+      pxRect(ctx, hx - 12, 194, 24, 3, "#00f0ff");
+      ctx.fillStyle = "rgba(224, 64, 251, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(hx - 14, 194);
+      ctx.lineTo(hx - 26, hy - 14);
+      ctx.lineTo(hx + 26, hy - 14);
+      ctx.lineTo(hx + 14, 194);
+      ctx.closePath();
+      ctx.fill();
+      pxRect(ctx, hx - 16, hy - 4, 32, 20, "#2c1e78");
+      pxRect(ctx, hx - 16, hy + 1, 32, 3, "#ff6b9d");
+      pxRect(ctx, hx - 16, hy + 8, 32, 3, "#ff6b9d");
+      pxCircle(ctx, hx - 6, hy - 7, 5, "#e040fb");
+      pxRect(ctx, hx + 4, hy - 16, 3, 12, "#ff85b3");
+      pxRect(ctx, hx + 10, hy - 14, 3, 10, "#ff85b3");
+
+      // 6. 華麗雕花鑲金吧檯主體（含歐式浮雕壁板、雙層下午茶點心架、玻璃糖果盅與收銀機）
+      pxRect(ctx, x, 202, 505, 122, "#221357");
+      pxDither(ctx, x + 6, 210, 493, 108, "#2b186e", "#1a0e45", 4);
+      // 吧檯正面歐式古典鑲金雕花框格
+      for (let px = x + 18; px < x + 480; px += 94) {
+        pxRect(ctx, px, 216, 78, 92, "#ff85c1");
+        pxRect(ctx, px + 3, 219, 72, 86, "#1a0d42");
+        pxRect(ctx, px + 7, 223, 64, 78, "#291563");
+        pxCircle(ctx, px + 39, 262, 8, "rgba(0, 240, 255, 0.25)");
+      }
+      pxRect(ctx, x, 198, 505, 6, "#ff85c1");
+      pxRect(ctx, x, 204, 505, 3, "#00f0ff");
+      pxRect(ctx, x, 318, 505, 6, "#ffd54f");
+
+      // 吧檯桌面精細擺設：左側英式雙層下午茶架、右側復古收銀機與水晶糖果盅
+      pxRect(ctx, x + 38, 170, 3, 28, "#ffd54f");
+      pxRect(ctx, x + 22, 186, 35, 3, "#ffffff");
+      pxRect(ctx, x + 26, 174, 27, 3, "#ffffff");
+      pxCircle(ctx, x + 30, 183, 3, "#ff4da6");
+      pxCircle(ctx, x + 46, 183, 3, "#00f0ff");
+      pxCircle(ctx, x + 39, 171, 3, "#ffef85");
+
+      pxRect(ctx, x + 442, 178, 34, 20, "#ffd54f");
+      pxRect(ctx, x + 445, 181, 28, 10, "#12082e");
+      pxRect(ctx, x + 448, 183, 16, 4, "#00f0ff");
+
+      // 三張 Y2K 雷射粉紫高腳吧檯椅（含金色流蘇與霓虹底座光圈）
+      [x + 68, x + 218, x + 368].forEach(sx => {
+        pxCircle(ctx, sx + 19, 328, 20, "rgba(0, 240, 255, 0.25)");
+        pxRect(ctx, sx, 258, 38, 14, "#ff4da6");
+        pxRect(ctx, sx + 3, 260, 32, 5, "#ff9ed2");
+        pxRect(ctx, sx + 2, 270, 34, 3, "#ffd54f");
+        pxRect(ctx, sx + 16, 273, 6, 52, "#d4b2ff");
+        pxRect(ctx, sx + 10, 296, 18, 3, "#ffd54f");
+        pxRect(ctx, sx + 6, 324, 26, 6, "#00f0ff");
+      });
+    }
+
+    // 超高細節雙地圖：上方《你記得地圖上的一切都要變淡的》台北都會河流街道圖 + 下方《世界地圖》航海經緯圖
+    function drawInteractiveFictionalMap(ctx, x, y, tick) {
+      // 1. 上方：虛構地圖「你記得地圖上的一切都要變淡的」(188x122)
+      pxRect(ctx, x - 3, y - 3, 194, 128, "#311b6e");
+      pxRect(ctx, x, y, 188, 122, "#12174a");
+      pxDither(ctx, x + 4, y + 4, 180, 114, "#192161", "#0f143d", 4);
+
+      // 經緯度與城市街廓細網格線
+      for (let gx = x + 16; gx < x + 180; gx += 20) {
+        pxRect(ctx, gx, y + 6, 1, 110, "rgba(0, 240, 255, 0.14)");
+      }
+      for (let gy = y + 18; gy < y + 114; gy += 18) {
+        pxRect(ctx, x + 6, gy, 176, 1, "rgba(255, 158, 210, 0.14)");
+      }
+
+      // 台北盆地山脈等高線與綠地公園色塊
+      pxCircle(ctx, x + 150, y + 32, 24, "rgba(0, 200, 83, 0.22)");
+      pxCircle(ctx, x + 150, y + 32, 14, "rgba(105, 240, 174, 0.28)");
+      pxCircle(ctx, x + 52, y + 88, 18, "rgba(0, 200, 83, 0.2)");
+      pxRect(ctx, x + 88, y + 58, 22, 16, "rgba(0, 230, 118, 0.25)");
+
+      // 蜿蜒的淡水河、新店溪與基隆河水系
+      ctx.save();
+      ctx.strokeStyle = "#00e5ff";
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x + 22, y + 10);
+      ctx.bezierCurveTo(x + 48, y + 45, x + 30, y + 85, x + 68, y + 114);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#80deea";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + 38, y + 56);
+      ctx.bezierCurveTo(x + 85, y + 48, x + 120, y + 72, x + 178, y + 40);
+      ctx.stroke();
+
+      // 城市主要大道與鐵路虛線
+      ctx.strokeStyle = "rgba(255, 158, 210, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x + 12, y + 72);
+      ctx.lineTo(x + 176, y + 72);
+      ctx.moveTo(x + 96, y + 12);
+      ctx.lineTo(x + 96, y + 112);
+      ctx.stroke();
+      ctx.restore();
+
+      // 閃爍的記憶地標光點與指南針玫瑰 (Compass Rose)
+      const landmarks = [
+        { lx: x + 64, ly: y + 46, col: "#ff4da6" },
+        { lx: x + 96, ly: y + 72, col: "#ffef85" },
+        { lx: x + 132, ly: y + 60, col: "#00f0ff" },
+        { lx: x + 52, ly: y + 88, col: "#ff9ed2" }
+      ];
+      landmarks.forEach((lm, idx) => {
+        const pulse = (tick + idx * 10) % 30 < 18;
+        if (pulse) pxCircle(ctx, lm.lx, lm.ly, 5, "rgba(255, 133, 193, 0.35)");
+        pxCircle(ctx, lm.lx, lm.ly, 2, lm.col);
+      });
+      // 右下角羅盤玫瑰
+      pxCircle(ctx, x + 168, y + 100, 9, "#241459");
+      pxStar(ctx, x + 168, y + 100, 7, "#ffd54f");
+
+      // 地圖外框與金色銘牌
+      pxRect(ctx, x, y, 188, 4, "#00f0ff");
+      pxRect(ctx, x, y + 118, 188, 4, "#ff85c1");
+      pxRect(ctx, x, y, 4, 122, "#00f0ff");
+      pxRect(ctx, x + 184, y, 4, 122, "#ff85c1");
+      pxRect(ctx, x + 34, y + 8, 120, 14, "rgba(18, 8, 44, 0.85)");
+      ctx.font = "bold 9px 'DotGothic16', 'Noto Sans TC', monospace";
+      ctx.fillStyle = "#ffe0f0";
+      ctx.textAlign = "center";
+      ctx.fillText("FADING TAIPEI MAP", x + 94, y + 18);
+
+      // 2. 下方：世界地圖 (S14 是我的海, 188x92)
+      const wy = y + 136;
+      pxRect(ctx, x - 3, wy - 3, 194, 98, "#26145c");
+      pxRect(ctx, x, wy, 188, 92, "#092c52");
+      pxDither(ctx, x + 4, wy + 4, 180, 84, "#0d3b66", "#072240", 4);
+
+      // 海洋經緯線與赤道線
+      for (let gx = x + 22; gx < x + 175; gx += 26) {
+        pxRect(ctx, gx, wy + 5, 1, 82, "rgba(128, 222, 234, 0.18)");
+      }
+      pxRect(ctx, x + 5, wy + 46, 178, 1, "rgba(255, 213, 79, 0.35)");
+
+      // 詳細各大洲陸地像素版塊（美洲、歐非、歐亞、澳洲、島嶼）
+      // 北美與南美
+      pxRect(ctx, x + 18, wy + 16, 28, 22, "#00c853");
+      pxRect(ctx, x + 26, wy + 20, 22, 18, "#69f0ae");
+      pxRect(ctx, x + 34, wy + 42, 18, 30, "#00e676");
+      pxRect(ctx, x + 38, wy + 46, 12, 22, "#00c853");
+      // 歐洲與非洲
+      pxRect(ctx, x + 76, wy + 14, 26, 18, "#69f0ae");
+      pxRect(ctx, x + 78, wy + 34, 26, 34, "#00c853");
+      pxRect(ctx, x + 82, wy + 38, 18, 24, "#00e676");
+      // 亞洲大陸、日本與台灣島亮點、澳洲
+      pxRect(ctx, x + 104, wy + 14, 52, 32, "#00e676");
+      pxRect(ctx, x + 110, wy + 18, 42, 22, "#69f0ae");
+      pxRect(ctx, x + 150, wy + 36, 4, 5, "#ff4da6"); // 台灣/島嶼座標亮點
+      pxRect(ctx, x + 142, wy + 56, 24, 18, "#00c853");
+
+      // 白色小帆船與洋流航線
+      const boatX = x + 58 + Math.round(Math.sin(tick * 0.05) * 4);
+      pxRect(ctx, boatX, wy + 60, 8, 3, "#ffd54f");
+      pxRect(ctx, boatX + 2, wy + 53, 5, 7, "#ffffff");
+
+      // 世界地圖雕花金框
+      pxRect(ctx, x, wy, 188, 4, "#ffd54f");
+      pxRect(ctx, x, wy + 88, 188, 4, "#80deea");
+      pxRect(ctx, x, wy, 4, 92, "#ffd54f");
+      pxRect(ctx, x + 184, wy, 4, 92, "#80deea");
+    }
+
+    // 新增：全店背景華麗牆面裝飾（歐式雕花壁柱、頂部天鵝絨布幔、水晶串燈、歐式護牆板）與奢華地毯地板
+    function drawLavishWallAndFloorDetails(ctx, W, H, tick) {
+      // 1. 牆面大馬士革暗紋與星座星軌細點
+      for (let wx = 20; wx < W; wx += 80) {
+        for (let wy = 16; wy < 190; wy += 44) {
+          const offset = (Math.floor(wy / 44) % 2) * 40;
+          pxRect(ctx, wx + offset, wy, 2, 6, "rgba(226, 184, 255, 0.12)");
+          pxRect(ctx, wx + offset - 2, wy + 2, 6, 2, "rgba(226, 184, 255, 0.12)");
+        }
+      }
+
+      // 2. 歐式古典護牆板（Wainscoting，位於 y: 206 ~ 274）
+      pxRect(ctx, 0, 204, W, 70, "#19114a");
+      pxRect(ctx, 0, 204, W, 4, "#d4b2ff");
+      pxRect(ctx, 0, 208, W, 2, "#00f0ff");
+      for (let px = 12; px < W; px += 64) {
+        pxRect(ctx, px, 214, 52, 52, "#281866");
+        pxRect(ctx, px + 3, 217, 46, 46, "#140b38");
+        pxRect(ctx, px + 6, 220, 40, 40, "#1f1352");
+      }
+      pxRect(ctx, 0, 274, W, 12, "#ff73b9");
+      pxRect(ctx, 0, 274, W, 3, "#ffffff");
+      pxRect(ctx, 0, 283, W, 3, "#ffd54f");
+
+      // 3. 區域分界處的洛可可雕花羅馬壁柱 (Pilasters) 與黃金壁燈
+      const pillarXs = [550, 912, 1108, 1706, 2104, 2418, 2862];
+      pillarXs.forEach((px, idx) => {
+        pxRect(ctx, px, 18, 22, 256, "#2c1969");
+        pxRect(ctx, px + 3, 18, 16, 256, "#3b2382");
+        pxRect(ctx, px + 7, 24, 3, 244, "#9c6ade");
+        pxRect(ctx, px + 13, 24, 3, 244, "#9c6ade");
+        // 柱頭與柱礎金飾
+        pxRect(ctx, px - 4, 14, 30, 8, "#ffd54f");
+        pxRect(ctx, px - 2, 22, 26, 4, "#ff9ed2");
+        pxRect(ctx, px - 4, 266, 30, 8, "#ffd54f");
+        // 柱上水晶壁燈
+        const glowOn = (tick + idx * 15) % 40 < 30;
+        pxCircle(ctx, px + 11, 82, 14, "rgba(255, 213, 79, 0.22)");
+        pxCircle(ctx, px + 11, 82, 5, glowOn ? "#fff59d" : "#ffd54f");
+      });
+
+      // 4. 天花板華麗紫紅天鵝絨垂墜布幔與星光串燈
+      for (let swx = 0; swx < W; swx += 120) {
+        pxCircle(ctx, swx + 60, -8, 64, "#381266");
+        pxCircle(ctx, swx + 60, -12, 58, "#521985");
+        pxCircle(ctx, swx + 60, 20, 3, (tick + swx) % 36 < 20 ? "#ffd54f" : "#00f0ff");
+        pxRect(ctx, swx + 118, 0, 4, 24, "#ffd54f");
+      }
+
+      // 5. 奢華大理石鑲金棋盤格地板（含鏡面反光細紋與四角星花）
+      pxRect(ctx, 0, 286, W, 154, "#120a33");
+      for (let fy = 288; fy < H; fy += 24) {
+        for (let fx = 0; fx < W; fx += 48) {
+          const row = Math.floor((fy - 288) / 24);
+          const col = Math.floor(fx / 48);
+          const isAlt = ((row + col) % 2 === 0);
+          pxRect(ctx, fx, fy, 47, 23, isAlt ? "#23145c" : "#150b3b");
+          if (isAlt) {
+            pxRect(ctx, fx + 4, fy + 3, 38, 1, "rgba(226, 184, 255, 0.22)");
+            pxRect(ctx, fx + 22, fy + 10, 4, 3, "rgba(0, 240, 255, 0.2)");
+          } else {
+            pxRect(ctx, fx + 22, fy + 10, 3, 3, "rgba(255, 133, 193, 0.18)");
+          }
+        }
+      }
+
+      // 6. 四張華麗流蘇波斯地毯（鋪設於靠窗區、靠牆沙發區、中央吧檯前與右側書櫃鋼琴區）
+      const rugs = [
+        { rx: 24,   rw: 510, main: "#4a156b", border: "#ff85c1", gold: "#ffd54f" },
+        { rx: 580,  rw: 310, main: "#193366", border: "#00f0ff", gold: "#ff9ed2" },
+        { rx: 1220, rw: 490, main: "#591259", border: "#ffd54f", gold: "#00f0ff" },
+        { rx: 2440, rw: 640, main: "#31166b", border: "#ff9ed2", gold: "#ffd54f" }
+      ];
+      rugs.forEach(r => {
+        // 兩側金色流蘇
+        for (let ty = 336; ty <= 418; ty += 5) {
+          pxRect(ctx, r.rx - 6, ty, 6, 2, r.gold);
+          pxRect(ctx, r.rx + r.rw, ty, 6, 2, r.gold);
+        }
+        pxRect(ctx, r.rx, 334, r.rw, 88, r.border);
+        pxRect(ctx, r.rx + 4, 338, r.rw - 8, 80, r.main);
+        pxDither(ctx, r.rx + 10, 344, r.rw - 20, 68, r.main, "#240d47", 4);
+        pxRect(ctx, r.rx + 8, 342, r.rw - 16, 2, r.gold);
+        pxRect(ctx, r.rx + 8, 412, r.rw - 16, 2, r.gold);
+        for (let mx = r.rx + 45; mx < r.rx + r.rw - 40; mx += 75) {
+          pxCircle(ctx, mx, 378, 14, r.border);
+          pxCircle(ctx, mx, 378, 8, r.gold);
+          pxCircle(ctx, mx, 378, 4, r.main);
+        }
+      });
+    }
+
+    function drawCounterRetroPhone(ctx, x, y, tick) {
+      pxRect(ctx, x + 6, y + 14, 42, 24, "#c2185b");
+      pxRect(ctx, x, y + 4, 54, 10, "#ff4081");
+      pxCircle(ctx, x + 27, y + 26, 8, "#ffffff");
+      pxCircle(ctx, x + 27, y + 26, 3, "#c2185b");
+    }
+
+    // 新增：甜點冰櫃上方的華麗「貓咪空中樂園 (Cat Paradise)」
+    function drawCatParadiseAboveShowcase(ctx, x, y, tick) {
+      // 貓樂園專屬星雲粉紫背板與發光肉球霓虹燈箱
+      pxRect(ctx, x, y, 356, 178, "#1b104a");
+      pxDither(ctx, x + 4, y + 4, 348, 170, "#251661", "#160c3d", 4);
+      pxRect(ctx, x, y, 356, 4, "#ff9ed2");
+      pxRect(ctx, x, y + 174, 356, 4, "#00f0ff");
+
+      // 頂部「CAT PARADISE 🐾」霓虹燈牌
+      pxRect(ctx, x + 108, y + 8, 140, 20, "#12072b");
+      pxRect(ctx, x + 108, y + 8, 140, 2, "#00f0ff");
+      pxRect(ctx, x + 108, y + 26, 140, 2, "#ff85c1");
+      ctx.font = "bold 11px 'DotGothic16', 'Noto Sans TC', monospace";
+      ctx.fillStyle = (tick % 36 < 20) ? "#ff9ed2" : "#00f0ff";
+      ctx.textAlign = "center";
+      ctx.fillText("🐾 CAT PARADISE 🐾", x + 178, y + 22);
+
+      // 三根劍麻貓抓柱 (Sisal Scratching Posts)
+      [x + 42, x + 172, x + 298].forEach((px, idx) => {
+        const postTop = idx === 1 ? y + 66 : y + 86;
+        const postH = y + 174 - postTop;
+        pxRect(ctx, px, postTop, 14, postH, "#d7ccc8");
+        for (let sy = postTop + 2; sy < y + 172; sy += 5) {
+          pxRect(ctx, px, sy, 14, 2, "#a1887f");
+        }
+      });
+
+      // 左側月亮彎鉤貓跳台與柔軟絨毛墊 (三花貓花見的座位)
+      pxCircle(ctx, x + 36, y + 102, 22, "#ffd54f");
+      pxCircle(ctx, x + 44, y + 98, 18, "#251661");
+      pxRect(ctx, x + 12, y + 128, 86, 10, "#ff85c1");
+      pxRect(ctx, x + 14, y + 125, 82, 4, "#fff0f8");
+      // 垂吊搖擺的發光星星逗貓球
+      const toySway = Math.round(Math.sin(tick * 0.12) * 4);
+      pxRect(ctx, x + 82 + toySway, y + 138, 2, 18, "#00f0ff");
+      pxStar(ctx, x + 83 + toySway, y + 158, 4, "#ffef85");
+
+      // 中央高空透明太空艙貓吊床 (玳瑁貓琥珀的窩) & 彩虹拱橋步道
+      pxRect(ctx, x + 124, y + 84, 108, 8, "#ce93d8");
+      pxCircle(ctx, x + 178, y + 92, 28, "rgba(0, 240, 255, 0.28)");
+      pxCircle(ctx, x + 178, y + 92, 24, "rgba(255, 255, 255, 0.22)");
+      pxRect(ctx, x + 146, y + 82, 64, 6, "#00f0ff");
+
+      // 連接左中右的空中木棧階梯
+      for (let st = 0; st < 4; st++) {
+        pxRect(ctx, x + 98 + st * 8, y + 120 - st * 8, 12, 4, "#ffb74d");
+        pxRect(ctx, x + 232 + st * 8, y + 96 + st * 10, 12, 4, "#ffb74d");
+      }
+
+      // 右側粉紫貓屋城堡與高台 (藍灰貓霧藍的跳台)
+      pxRect(ctx, x + 266, y + 114, 76, 36, "#5e35b1");
+      pxRect(ctx, x + 264, y + 110, 80, 6, "#ff4da6");
+      pxCircle(ctx, x + 292, y + 134, 11, "#12072b"); // 貓屋拱門洞
+      pxCircle(ctx, x + 284, y + 124, 3, "#12072b");  // 貓耳造型窗
+      pxCircle(ctx, x + 300, y + 124, 3, "#12072b");
+      pxRect(ctx, x + 258, y + 150, 88, 10, "#00f0ff");
+      pxRect(ctx, x + 260, y + 147, 84, 4, "#ffffff");
+
+      // 牆面發光貓掌印裝飾
+      [x + 76, x + 140, x + 245, x + 325].forEach((pwx, i) => {
+        const pwy = y + 42 + (i % 2) * 14;
+        pxCircle(ctx, pwx, pwy, 4, "#ff9ed2");
+        pxCircle(ctx, pwx - 4, pwy - 5, 2, "#ff9ed2");
+        pxCircle(ctx, pwx, pwy - 6, 2, "#ff9ed2");
+        pxCircle(ctx, pwx + 4, pwy - 5, 2, "#ff9ed2");
+      });
+    }
+
+    // 12 款截然不同的精緻甜點陳列冰櫃 (S47)
+    function drawUnique12DessertShowcase(ctx, x, y, tick) {
+      pxRect(ctx, x, y, 356, 166, "#140b38");
+      pxDither(ctx, x + 6, y + 6, 344, 154, "#1c124d", "#261866", 4);
+      pxRect(ctx, x, y, 356, 5, "#00f0ff");
+      pxRect(ctx, x, y + 56, 356, 4, "#80d8ff");
+      pxRect(ctx, x, y + 110, 356, 4, "#80d8ff");
+      pxRect(ctx, x, y + 161, 356, 5, "#ff85c1");
+
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          const idx = r * 4 + c;
+          const dx = x + 22 + c * 84;
+          const dy = y + 20 + r * 54;
+          // 精緻瓷盤
+          pxRect(ctx, dx - 2, dy + 22, 48, 4, "#ffffff");
+          pxRect(ctx, dx + 2, dy + 26, 40, 2, "#ce93d8");
+
+          if (idx === 0) {
+            // 1. 雙層草莓生日蠟燭整模蛋糕
+            pxRect(ctx, dx + 4, dy + 10, 36, 12, "#fff8f8");
+            pxRect(ctx, dx + 10, dy + 2, 24, 8, "#ff80ab");
+            pxRect(ctx, dx + 21, dy - 5, 3, 7, "#00f0ff");
+            pxCircle(ctx, dx + 22, dy - 7, 2, "#ffeb3b");
+          } else if (idx === 1) {
+            // 2. 書封同款雙巧克力棒藍紫切片蛋糕
+            pxRect(ctx, dx + 8, dy + 6, 28, 16, "#2c1e78");
+            pxRect(ctx, dx + 8, dy + 10, 28, 3, "#ff6b9d");
+            pxRect(ctx, dx + 8, dy + 16, 28, 3, "#ff6b9d");
+            pxRect(ctx, dx + 24, dy - 3, 3, 9, "#ff85b3");
+            pxRect(ctx, dx + 30, dy - 2, 3, 8, "#ff85b3");
+          } else if (idx === 2) {
+            // 3. 金箔鏡面巧克力圓頂慕斯
+            pxCircle(ctx, dx + 22, dy + 16, 12, "#3e2723");
+            pxRect(ctx, dx + 19, dy + 5, 6, 3, "#ffd54f");
+          } else if (idx === 3) {
+            // 4. 草莓漩渦生乳捲
+            pxRect(ctx, dx + 8, dy + 6, 28, 16, "#f48fb1");
+            pxCircle(ctx, dx + 22, dy + 14, 6, "#ffffff");
+            pxCircle(ctx, dx + 22, dy + 14, 3, "#e91e63");
+          } else if (idx === 4) {
+            // 5. 法式三色馬卡龍金字塔
+            pxCircle(ctx, dx + 15, dy + 17, 6, "#ff80ab");
+            pxCircle(ctx, dx + 29, dy + 17, 6, "#80deea");
+            pxCircle(ctx, dx + 22, dy + 8, 6, "#ce93d8");
+          } else if (idx === 5) {
+            // 6. 炙燒蛋白霜檸檬塔
+            pxRect(ctx, dx + 6, dy + 14, 32, 8, "#fdd835");
+            pxCircle(ctx, dx + 22, dy + 11, 7, "#ffffff");
+          } else if (idx === 6) {
+            // 7. 香草冰淇淋核桃布朗尼
+            pxRect(ctx, dx + 8, dy + 10, 28, 12, "#4e342e");
+            pxCircle(ctx, dx + 22, dy + 6, 6, "#fff8e1");
+            pxCircle(ctx, dx + 22, dy, 2, "#ff1744");
+          } else if (idx === 7) {
+            // 8. 晶瑩櫻花水信玄餅
+            pxCircle(ctx, dx + 22, dy + 14, 11, "#80deea");
+            pxCircle(ctx, dx + 22, dy + 14, 4, "#ff80ab");
+          } else if (idx === 8) {
+            // 9. 雙層舒芙蕾厚鬆餅
+            pxRect(ctx, dx + 8, dy + 13, 28, 9, "#ffe082");
+            pxRect(ctx, dx + 10, dy + 5, 24, 8, "#fff59d");
+            pxRect(ctx, dx + 19, dy + 2, 6, 3, "#ffb300");
+          } else if (idx === 9) {
+            // 10. 森林變色寶石水果塔
+            pxRect(ctx, dx + 6, dy + 15, 32, 7, "#ffb74d");
+            pxCircle(ctx, dx + 15, dy + 11, 5, "#00e676");
+            pxCircle(ctx, dx + 22, dy + 9, 6, "#e040fb");
+            pxCircle(ctx, dx + 29, dy + 11, 5, "#00e5ff");
+          } else if (idx === 10) {
+            // 11. 茉莉花香可可球禮盒
+            pxCircle(ctx, dx + 16, dy + 16, 6, "#3e2723");
+            pxCircle(ctx, dx + 28, dy + 16, 6, "#4e342e");
+            pxCircle(ctx, dx + 22, dy + 8, 4, "#ffffff");
+          } else {
+            // 12. 隱藏厚燒海苔玉子燒
+            pxRect(ctx, dx + 8, dy + 8, 28, 14, "#ffd54f");
+            pxRect(ctx, dx + 18, dy + 8, 8, 14, "#1c262b");
+          }
+        }
+      }
+    }
+
+    // 兩台擁有截然不同動態遊戲畫面的 2000s 電子遊戲機 + 前方街機圓椅
+    function drawArcadeCabinet(ctx, x, y, col, label, tick) {
+      const isPink = col === "pink";
+      const borderCol = isPink ? "#ff4da6" : "#00f0ff";
+      const accentCol = isPink ? "#ff9ed2" : "#80deea";
+
+      // 機台外框與頂部發光燈箱 (Marquee)
+      pxRect(ctx, x - 2, y - 2, 116, 184, "#12072b");
+      pxRect(ctx, x, y, 112, 180, isPink ? "#311463" : "#162266");
+      pxRect(ctx, x, y, 112, 5, borderCol);
+      pxRect(ctx, x + 6, y + 7, 100, 17, "#0d0421");
+      pxRect(ctx, x + 6, y + 7, 100, 2, accentCol);
+      ctx.font = "bold 10px monospace";
+      ctx.fillStyle = borderCol;
+      ctx.textAlign = "center";
+      ctx.fillText(label, x + 56, y + 19);
+
+      // CRT 遊戲螢幕區
+      pxRect(ctx, x + 10, y + 27, 92, 56, "#070217");
+      pxRect(ctx, x + 10, y + 27, 92, 2, borderCol);
+
+      if (isPink) {
+        // 機台 1：《SWEET RHYTHM》音樂節奏掉落音符遊戲畫面
+        pxDither(ctx, x + 12, y + 29, 88, 52, "#240a47", "#14052b", 4);
+        // 四條音軌直線與底部判定線
+        for (let ln = 0; ln < 4; ln++) {
+          const lx = x + 24 + ln * 20;
+          pxRect(ctx, lx, y + 29, 1, 50, "rgba(255, 158, 210, 0.35)");
+          const noteY = y + 31 + ((tick * 2 + ln * 13) % 42);
+          pxRect(ctx, lx - 5, noteY, 11, 4, ln % 2 === 0 ? "#ff4da6" : "#00f0ff");
+        }
+        pxRect(ctx, x + 14, y + 73, 84, 3, "#ffef85");
+        // COMBO 特效字與跳動愛心
+        pxCircle(ctx, x + 84, y + 40, 5, (tick % 16 < 8) ? "#ff4da6" : "#ff9ed2");
+        ctx.font = "bold 8px monospace";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("PERFECT!", x + 54, y + 42);
+      } else {
+        // 機台 2：《STAR FIGHTER》銀河戰機縱向彈幕射擊畫面
+        pxDither(ctx, x + 12, y + 29, 88, 52, "#061538", "#020b21", 4);
+        // 捲動星空背景
+        for (let st = 0; st < 6; st++) {
+          const sx = x + 18 + st * 14;
+          const sy = y + 31 + ((tick + st * 9) % 48);
+          pxRect(ctx, sx, sy, 2, 2, "#ffffff");
+        }
+        // 頂部外星幽浮 Boss 與彈幕
+        const bossX = x + 46 + Math.round(Math.sin(tick * 0.09) * 18);
+        pxCircle(ctx, bossX, y + 38, 7, "#e040fb");
+        pxRect(ctx, bossX - 11, y + 37, 22, 3, "#ff4da6");
+        // 玩家底部藍白戰機與雙排雷射光束
+        const shipX = x + 56 + Math.round(Math.cos(tick * 0.11) * 16);
+        pxRect(ctx, shipX - 6, y + 72, 12, 4, "#00f0ff");
+        pxRect(ctx, shipX - 2, y + 67, 4, 6, "#ffffff");
+        const laserY = y + 64 - ((tick * 4) % 26);
+        pxRect(ctx, shipX - 4, laserY, 2, 7, "#ffef85");
+        pxRect(ctx, shipX + 2, laserY, 2, 7, "#ffef85");
+      }
+
+      // 搖桿控制檯面與發光按鍵
+      pxRect(ctx, x + 6, y + 84, 100, 12, borderCol);
+      pxRect(ctx, x + 24, y + 78, 2, 7, "#ffffff");
+      pxCircle(ctx, x + 25, y + 77, 4, "#ff1744");
+      pxRect(ctx, x + 44, y + 86, 6, 3, "#ffef85");
+      pxRect(ctx, x + 54, y + 86, 6, 3, "#00e676");
+      pxRect(ctx, x + 64, y + 86, 6, 3, "#ff4da6");
+
+      // 下半部投幣機箱
+      pxRect(ctx, x + 12, y + 98, 88, 78, "#160a38");
+      pxRect(ctx, x + 42, y + 112, 28, 36, "#28155c");
+      pxRect(ctx, x + 48, y + 120, 6, 10, "#ff4da6");
+      pxRect(ctx, x + 58, y + 120, 6, 10, "#00f0ff");
+
+      // 機台前方的兩張 Y2K 街機絨布高腳圓椅 (Arcade Stools)
+      [x + 28, x + 82].forEach((stx, sIdx) => {
+        const seatCol = (isPink ? sIdx === 0 : sIdx === 1) ? "#ff4da6" : "#00bcd4";
+        pxCircle(ctx, stx, y + 188, 13, "rgba(0, 0, 0, 0.5)");
+        pxRect(ctx, stx - 3, y + 150, 6, 36, "#d4b2ff");
+        pxRect(ctx, stx - 9, y + 170, 18, 3, "#ffd54f"); // 腳踏金屬環
+        pxRect(ctx, stx - 10, y + 184, 20, 5, borderCol);
+        pxRect(ctx, stx - 14, y + 140, 28, 11, seatCol);
+        pxRect(ctx, stx - 12, y + 142, 24, 4, "#ffffff");
+        pxRect(ctx, stx - 14, y + 149, 28, 3, "#ffd54f");
+      });
+    }
+
+    function drawTallLiteraryBookshelf(ctx, x, y, tick) {
+      pxRect(ctx, x, y, 92, 234, "#241354");
+      pxRect(ctx, x, y, 92, 5, "#d4b2ff");
+      for (let sy = y + 42; sy < y + 222; sy += 44) {
+        pxRect(ctx, x + 6, sy, 80, 4, "#9c6ade");
+        for (let bx = x + 10; bx < x + 78; bx += 11) {
+          pxRect(ctx, bx, sy - 28, 9, 28, (bx + sy) % 3 === 0 ? "#ff4da6" : ((bx + sy) % 2 === 0 ? "#00f0ff" : "#7c4dff"));
+        }
+      }
+    }
+
+    function drawPottedPlantBesideShelf(ctx, x, y, tick) {
+      pxRect(ctx, x + 6, y + 36, 28, 42, "#d81b60");
+      pxRect(ctx, x + 4, y + 34, 32, 6, "#ff85c1");
+      pxCircle(ctx, x + 20, y + 20, 18, "#00c853");
+      pxCircle(ctx, x + 10, y + 26, 12, "#00e676");
+      pxCircle(ctx, x + 30, y + 26, 12, "#69f0ae");
+    }
+
+    // 超高細節復古日曆（自動抓取當下真實月份、日期與星期，含金屬掛環、撕頁陰影與花卉角落）
+    function drawRealDateRetroCalendar(ctx, x, y, tick) {
+      const now = new Date();
+      const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const weekNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+      // 黃銅三角吊掛架與釘子
+      pxCircle(ctx, x + 40, y - 10, 4, "#ffd54f");
+      ctx.save();
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 14, y + 2);
+      ctx.lineTo(x + 40, y - 9);
+      ctx.lineTo(x + 66, y + 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 日曆木質鑲金厚背板
+      pxRect(ctx, x - 3, y - 2, 86, 112, "#1c0b3d");
+      pxRect(ctx, x, y, 80, 108, "#ffd54f");
+      pxRect(ctx, x + 2, y + 2, 76, 104, "#311b6e");
+
+      // 頂部莓果紅燙金月份雙孔裝訂頭
+      pxRect(ctx, x + 4, y + 4, 72, 24, "#c2185b");
+      pxRect(ctx, x + 6, y + 6, 68, 20, "#ff4081");
+      pxCircle(ctx, x + 18, y + 10, 3, "#ffd54f");
+      pxCircle(ctx, x + 62, y + 10, 3, "#ffd54f");
+      ctx.font = "bold 11px 'DotGothic16', 'Noto Sans TC', monospace";
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(`${now.getMonth() + 1}月 ${monthNames[now.getMonth()]}`, x + 40, y + 22);
+
+      // 日曆米白紙張本體與多層紙頁立體陰影
+      pxRect(ctx, x + 5, y + 28, 70, 74, "#d4b2ff");
+      pxRect(ctx, x + 5, y + 28, 70, 71, "#f3e5f5");
+      pxRect(ctx, x + 5, y + 28, 70, 68, "#fffdf9");
+      // 撕頁齒痕線
+      for (let tx = x + 7; tx < x + 73; tx += 4) {
+        pxRect(ctx, tx, y + 29, 2, 2, "#ad1457");
+      }
+
+      // 紙張四角古典藤蔓裝飾與真實日期大字
+      pxRect(ctx, x + 8, y + 33, 6, 2, "#ff80ab");
+      pxRect(ctx, x + 66, y + 33, 6, 2, "#ff80ab");
+      ctx.font = "bold 30px 'Noto Serif TC', monospace";
+      ctx.fillStyle = (now.getDay() === 0 || now.getDay() === 6) ? "#d81b60" : "#1e1442";
+      ctx.fillText(String(now.getDate()), x + 40, y + 66);
+
+      // 底部真實星期膠囊標籤
+      pxRect(ctx, x + 14, y + 76, 52, 14, "#28155c");
+      pxRect(ctx, x + 14, y + 76, 52, 1, "#00f0ff");
+      ctx.font = "bold 10px 'DotGothic16', 'Noto Sans TC', monospace";
+      ctx.fillStyle = "#ffef85";
+      ctx.fillText(weekNames[now.getDay()], x + 40, y + 87);
+    }
+
+    // 新增：鋼琴正上方的橫幅「魔法城堡圖畫」(連結至 https://bit.ly/spell-classroom)
+    function drawMagicCastlePaintingAbovePiano(ctx, x, y, tick) {
+      const w = 186, h = 94;
+      // 華麗洛可可雕花金框
+      pxRect(ctx, x - 4, y - 4, w + 8, h + 8, "#14072e");
+      pxRect(ctx, x - 2, y - 2, w + 4, h + 4, "#ffd54f");
+      pxRect(ctx, x, y, w, h, "#ff85c1");
+      pxRect(ctx, x + 3, y + 3, w - 6, h - 6, "#0d0628");
+      pxDither(ctx, x + 5, y + 5, w - 10, h - 10, "#170b42", "#281266", 4);
+
+      // 滿月星辰、極光星雲與魔法浮島山脈
+      pxCircle(ctx, x + 42, y + 28, 16, "rgba(255, 239, 133, 0.25)");
+      pxCircle(ctx, x + 42, y + 28, 11, "#fff59d");
+      if (tick % 30 < 18) {
+        pxStar(ctx, x + 78, y + 18, 3, "#00f0ff");
+        pxStar(ctx, x + 154, y + 24, 3, "#ff9ed2");
+      }
+
+      // 遠方紫羅蘭山脈與星光護城河
+      pxRect(ctx, x + 5, y + 68, w - 10, 21, "#120936");
+      pxRect(ctx, x + 5, y + 74, w - 10, 15, "#006982");
+      pxRect(ctx, x + 54, y + 74, 78, 3, "#00f0ff");
+
+      // 哥德式高聳魔法城堡群 (中央主塔 + 左右雙尖塔 + 空橋 + 發光魔導窗)
+      const cx = x + 96;
+      // 左塔
+      pxRect(ctx, cx - 34, y + 38, 16, 36, "#311b6e");
+      ctx.fillStyle = "#00e5ff";
+      ctx.beginPath();
+      ctx.moveTo(cx - 36, y + 38);
+      ctx.lineTo(cx - 26, y + 18);
+      ctx.lineTo(cx - 16, y + 38);
+      ctx.closePath();
+      ctx.fill();
+
+      // 右塔
+      pxRect(ctx, cx + 18, y + 36, 16, 38, "#311b6e");
+      ctx.fillStyle = "#ff4da6";
+      ctx.beginPath();
+      ctx.moveTo(cx + 16, y + 36);
+      ctx.lineTo(cx + 26, y + 16);
+      ctx.lineTo(cx + 36, y + 36);
+      ctx.closePath();
+      ctx.fill();
+
+      // 中央高聳主聖殿與黃金尖頂
+      pxRect(ctx, cx - 18, y + 28, 36, 46, "#4527a0");
+      pxRect(ctx, cx - 10, y + 18, 20, 14, "#5e35b1");
+      ctx.fillStyle = "#ffd54f";
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, y + 18);
+      ctx.lineTo(cx, y + 5);
+      ctx.lineTo(cx + 12, y + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // 城堡發光窗戶與大門
+      pxCircle(ctx, cx, y + 38, 5, "#ffef85");
+      pxRect(ctx, cx - 4, y + 58, 8, 16, "#ff9ed2");
+      pxRect(ctx, cx - 28, y + 46, 4, 7, "#00f0ff");
+      pxRect(ctx, cx + 24, y + 46, 4, 7, "#00f0ff");
+
+      // 環繞城堡的動態漂浮魔法光點
+      const orbX = cx + Math.round(Math.cos(tick * 0.08) * 44);
+      const orbY = y + 42 + Math.round(Math.sin(tick * 0.12) * 14);
+      pxCircle(ctx, orbX, orbY, 2, "#00f0ff");
+    }
+
+    function drawCornerGrandPiano(ctx, x, y, tick) {
+      pxRect(ctx, x, y + 18, 172, 74, "#150a33");
+      pxRect(ctx, x, y + 18, 172, 5, "#d4b2ff");
+      pxRect(ctx, x + 12, y + 64, 148, 14, "#ffffff");
+      for (let kx = x + 18; kx < x + 150; kx += 11) {
+        pxRect(ctx, kx, y + 64, 5, 8, "#000000");
+      }
+      pxRect(ctx, x + 20, y + 92, 10, 68, "#150a33");
+      pxRect(ctx, x + 142, y + 92, 10, 68, "#150a33");
+      if (tick % 36 < 18) pxStar(ctx, x + 88, y + 6, 4, "#ff9ed2");
+    }
+
+    function drawInteractiveShopCat(ctx, cat, tick) {
+      const cx = cat.x;
+      const cy = cat.y + Math.round(Math.sin(tick * 0.08 + cx) * 1.5);
+      const bodyCol = cat.breed === "white" || cat.breed === "calico" ? "#ffffff"
+        : cat.breed === "orange" ? "#ff9800"
+        : cat.breed === "siamese" ? "#fff3e0"
+        : cat.breed === "tortie" ? "#4e342e"
+        : cat.breed === "blue" ? "#78909c"
+        : cat.breed === "tuxedo" ? "#37474f" : "#1a1a2e";
+
+      // 陰影與身體
+      pxCircle(ctx, cx + 22, cy + 28, 16, "rgba(8, 3, 24, 0.45)");
+      pxRect(ctx, cx + 10, cy + 12, 28, 16, bodyCol);
+      pxRect(ctx, cx + 4, cy + 4, 18, 15, bodyCol);
+      if (cat.breed === "orange") {
+        pxRect(ctx, cx + 16, cy + 12, 4, 8, "#e65100");
+        pxRect(ctx, cx + 24, cy + 12, 4, 8, "#e65100");
+      }
+      if (cat.breed === "calico") {
+        pxRect(ctx, cx + 14, cy + 12, 9, 8, "#ff9800");
+        pxRect(ctx, cx + 25, cy + 14, 8, 8, "#212121");
+        pxRect(ctx, cx + 5, cy + 4, 7, 6, "#ff9800");
+      }
+      if (cat.breed === "tortie") {
+        pxRect(ctx, cx + 15, cy + 13, 7, 7, "#ffb74d");
+        pxRect(ctx, cx + 26, cy + 15, 6, 6, "#ff7043");
+      }
+      if (cat.breed === "siamese") {
+        pxRect(ctx, cx + 5, cy + 7, 14, 9, "#5d4037");
+      }
+      if (cat.breed === "black_counter") {
+        pxRect(ctx, cx + 8, cy + 18, 12, 3, "#ff4da6");
+      }
+      // 貓耳與內耳粉紅
+      pxRect(ctx, cx + 4, cy - 1, 5, 5, bodyCol);
+      pxRect(ctx, cx + 17, cy - 1, 5, 5, bodyCol);
+      pxRect(ctx, cx + 5, cy + 1, 3, 3, "#ff80ab");
+      pxRect(ctx, cx + 18, cy + 1, 3, 3, "#ff80ab");
+      // 貓眼
+      pxRect(ctx, cx + 7, cy + 9, 3, 3, cat.breed === "white" ? "#00b0ff" : "#ffd54f");
+      pxRect(ctx, cx + 14, cy + 9, 3, 3, "#00e676");
+      // 尾巴搖擺
+      const tailWag = Math.round(Math.sin(tick * 0.15) * 3);
+      pxRect(ctx, cx + 36, cy + 6 + tailWag, 6, 12, bodyCol);
+    }
+
+    const stardustParticles = Array.from({ length: 36 }, (_, i) => ({
+      x: (i * 97) % WORLD_W,
+      y: (i * 41) % WORLD_H,
+      speedY: 0.2 + (i % 3) * 0.1,
+      color: i % 2 === 0 ? "#ff85c1" : "#00f0ff",
+      size: i % 3 === 0 ? 2 : 1
+    }));
+
+    function drawWorldFrame(ctx, tick) {
+      const W = WORLD_W;
+      const H = WORLD_H;
+      const shopAnimTick = tick;
+
+      // 書封同款藍紫 × 青藍漸層牆面底色
+      pxRect(ctx, 0, 0, W, 285, "#151958");
+      pxDither(ctx, 0, 0, W, 52, "#1c236e", "#151958", 4);
+      pxRect(ctx, 0, 88, W, 24, "#007c99");
+
+      // 繪製全店華麗牆面裝飾（歐式壁柱、護牆板、天鵝絨頂幔）與大理石波斯地毯地面
+      drawLavishWallAndFloorDetails(ctx, W, H, shopAnimTick);
+
+      drawPanoramicNightWindow(ctx, 22, 34, 512, 165, shopAnimTick);
+      drawWindowBoothTableWithTwoLadies(ctx, 26, 224, shopAnimTick);
+      drawWindowBoothSet(ctx, 204, 224, shopAnimTick, 1);
+      drawWindowBoothSet(ctx, 382, 224, shopAnimTick, 2);
+
+      drawWallArtAndSconces(ctx, 582, 46, shopAnimTick);
+      drawWallBoothWithMaleCustomer(ctx, 582, 196, shopAnimTick);
+
+      drawVinylDisplayAboveJukebox(ctx, 944, 88, shopAnimTick);
+      drawInteractiveJukebox(ctx, 942, 182, shopAnimTick, false);
+      drawForegroundLavaLamp(ctx, 1044, 218, shopAnimTick);
+      drawLoungeSofaArea(ctx, 1072, 232, shopAnimTick);
+      drawUmbrellaStandNearEntrance(ctx, 1134, 218, shopAnimTick);
+      drawDesignerStandingPhoneBooth(ctx, 1184, 86, shopAnimTick);
+
+      drawMainBarCenterpiece(ctx, 1260, shopAnimTick);
+      drawCatParadiseAboveShowcase(ctx, 1770, 36, shopAnimTick);
+      drawUnique12DessertShowcase(ctx, 1770, 218, shopAnimTick);
+
+      drawArcadeCabinet(ctx, 2138, 146, "pink", "SWEET RHYTHM", shopAnimTick);
+      drawArcadeCabinet(ctx, 2278, 146, "cyan", "STAR FIGHTER", shopAnimTick + 25);
+
+      drawTallLiteraryBookshelf(ctx, 2446, 62, shopAnimTick);
+      drawPottedPlantBesideShelf(ctx, 2536, 214, shopAnimTick);
+      drawInteractiveFictionalMap(ctx, 2572, 56, shopAnimTick);
+      drawRealDateRetroCalendar(ctx, 2780, 78, shopAnimTick);
+      drawMagicCastlePaintingAbovePiano(ctx, 2886, 42, shopAnimTick);
+      drawCornerGrandPiano(ctx, 2886, 152, shopAnimTick);
+
+      SHOP_CATS.forEach((cat) => {
+        drawInteractiveShopCat(ctx, cat, shopAnimTick);
+      });
+
+    }
+
+    const worldFrames = [];
+    const introFrames = [];
+    let appReady = false;
+    let lastSceneFrame = 0;
+    let lastScenePaint = 0;
+    let lastHotspotCamera = -9999;
+    let lastHotspotDoor = null;
+
+    function renderShopScene(timestamp = 0) {
+      requestAnimationFrame(renderShopScene);
+      if (!appReady || document.hidden || document.getElementById("app-shell").inert) return;
+      const now = timestamp || performance.now();
+      const elapsed = Math.min(50, now - lastSceneFrame || 16.7);
+      lastSceneFrame = now;
+      const moving = Math.abs(targetCameraX - cameraX) > .05;
+      if (moving) cameraX += (targetCameraX - cameraX) * (1 - Math.pow(.82, elapsed / 16.7));
+      else cameraX = targetCameraX;
+      if (!moving && now - lastScenePaint < 90) return;
+      const screenCanvas = document.getElementById("shop-scene-canvas");
+      const frame = worldFrames[Math.floor(now / 110) % worldFrames.length];
+      if (!screenCanvas || !frame) return;
+      const particleStep = Math.min(120, now - lastScenePaint || 33) / 33;
+      lastScenePaint = now;
+      const sourceX = Math.round(cameraX);
+
+      const sCtx = screenCanvas.getContext("2d");
+      sCtx.imageSmoothingEnabled = false;
+      sCtx.drawImage(
+        frame,
+        sourceX, 0, viewW, WORLD_H,
+        0, 0, screenCanvas.width, screenCanvas.height
+      );
+      if (sourceX < 1044 && sourceX + viewW > 930) {
+        sCtx.save();
+        sCtx.translate(-sourceX, 0);
+        drawInteractiveJukebox(sCtx, 942, 182, Math.floor(now / 33));
+        sCtx.restore();
+      }
+      if (sourceX < 2870 && sourceX + viewW > 2770) {
+        sCtx.save();
+        sCtx.translate(-sourceX, 0);
+        drawRealDateRetroCalendar(sCtx, 2780, 78, Math.floor(now / 33));
+        sCtx.restore();
+      }
+      stardustParticles.forEach(p => {
+        p.y -= p.speedY * particleStep;
+        if (p.y < 5) p.y = WORLD_H - 5;
+        if (p.x >= sourceX && p.x < sourceX + viewW) pxRect(sCtx, p.x - sourceX, p.y, p.size, p.size, p.color);
+      });
+      if (Math.abs(cameraX - lastHotspotCamera) > .5 || doorOpened !== lastHotspotDoor) {
+        lastHotspotCamera = cameraX;
+        lastHotspotDoor = doorOpened;
+        updateHotspotTagsPosition();
+      }
+    }
+
+    function updateHotspotTagsPosition() {
+      const vp = document.getElementById("scene-viewport");
+      const jbTag = document.getElementById("jukebox-hotspot-tag");
+      const mapTag = document.getElementById("map-hotspot-tag");
+      const castleTag = document.getElementById("castle-hotspot-tag");
+      const clerkTag = document.getElementById("clerk-restart-hotspot");
+      if (!vp || !jbTag || !mapTag) return;
+
+      if (!doorOpened) {
+        jbTag.classList.add("hidden");
+        mapTag.classList.add("hidden");
+        if (castleTag) castleTag.classList.add("hidden");
+        if (clerkTag) clerkTag.classList.add("hidden");
+        return;
+      }
+
+      const rect = vp.getBoundingClientRect();
+      const jbScreenX = ((988 - cameraX) / viewW) * rect.width;
+      if (jbScreenX > 36 && jbScreenX < rect.width - 36) {
+        jbTag.classList.remove("hidden");
+        jbTag.style.left = `${ Math.max(85, Math.min(rect.width - 85, jbScreenX)) }px`;
+        jbTag.style.top = `${(208 / WORLD_H) * rect.height}px`;
+      } else {
+        jbTag.classList.add("hidden");
+      }
+
+      const mapScreenX = ((2666 - cameraX) / viewW) * rect.width;
+      if (mapScreenX > 45 && mapScreenX < rect.width - 45) {
+        mapTag.classList.remove("hidden");
+        mapTag.style.left = `${ Math.max(105, Math.min(rect.width - 105, mapScreenX)) }px`;
+        mapTag.style.top = `${(52 / WORLD_H) * rect.height}px`;
+      } else {
+        mapTag.classList.add("hidden");
+      }
+
+      if (castleTag) {
+        const castleScreenX = ((2979 - cameraX) / viewW) * rect.width;
+        if (castleScreenX > 45 && castleScreenX < rect.width - 45) {
+          castleTag.classList.remove("hidden");
+          castleTag.style.left = `${ Math.max(85, Math.min(rect.width - 85, castleScreenX)) }px`;
+          castleTag.style.top = `${(40 / WORLD_H) * rect.height}px`;
+        } else {
+          castleTag.classList.add("hidden");
+        }
+      }
+
+      if (clerkTag) {
+        if (isThinkingStandby) {
+          const clerkX = ((1465 - cameraX) / viewW) * rect.width;
+          if (clerkX > 40 && clerkX < rect.width - 40) {
+            clerkTag.classList.remove("hidden");
+            clerkTag.style.left = `${ Math.max(95, Math.min(rect.width - 95, clerkX)) }px`;
+            clerkTag.style.top = `${(118 / WORLD_H) * rect.height}px`;
+          } else {
+            clerkTag.classList.add("hidden");
+          }
+        } else {
+          clerkTag.classList.add("hidden");
+        }
+      }
+    }
+
+    function initScenePanAndClickEvents() {
+      const canvas = document.getElementById("shop-scene-canvas");
+      if (!canvas) return;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!doorOpened || !e.isPrimary || e.button !== 0) return;
+        scenePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        isDraggingScene = true;
+        dragStartX = e.clientX;
+        dragMovedDist = 0;
+        cameraStartX = targetCameraX;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isDraggingScene || e.pointerId !== scenePointerId) return;
+        const dxScreen = e.clientX - dragStartX;
+        dragMovedDist = Math.max(dragMovedDist, Math.abs(dxScreen));
+        const rect = canvas.getBoundingClientRect();
+        const scale = viewW / Math.max(1, rect.width);
+        const maxCam = Math.max(0, WORLD_W - viewW);
+        targetCameraX = Math.max(0, Math.min(maxCam, cameraStartX - dxScreen * scale * 1.25));
+        const slider = document.getElementById("scene-pan-slider");
+        if (slider) slider.value = String(Math.round(targetCameraX));
+        updateZoneLabelText(targetCameraX + viewW / 2);
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!isDraggingScene || e.pointerId !== scenePointerId) return;
+        isDraggingScene = false;
+        scenePointerId = null;
+
+        if (dragMovedDist < 8 && e.target === canvas) {
+          const rect = canvas.getBoundingClientRect();
+          const worldX = cameraX + ((e.clientX - rect.left) / rect.width) * viewW;
+          const worldY = ((e.clientY - rect.top) / rect.height) * WORLD_H;
+
+          if (isThinkingStandby && worldX >= CLERKS_RECT.x && worldX <= CLERKS_RECT.x + CLERKS_RECT.w && worldY >= CLERKS_RECT.y && worldY <= CLERKS_RECT.y + CLERKS_RECT.h) {
+            resumeDialogueFromClerks();
+            return;
+          }
+
+          for (let i = 0; i < SHOP_CATS.length; i++) {
+            const c = SHOP_CATS[i];
+            if (worldX >= c.x - 14 && worldX <= c.x + c.w + 14 && worldY >= c.y - 14 && worldY <= c.y + c.h + 14) {
+              triggerCatInteraction(c);
+              return;
+            }
+          }
+
+          if (worldX >= JUKEBOX_RECT.x && worldX <= JUKEBOX_RECT.x + JUKEBOX_RECT.w && worldY >= JUKEBOX_RECT.y && worldY <= JUKEBOX_RECT.y + JUKEBOX_RECT.h) {
+            cycleJukeboxMusic();
+            return;
+          }
+
+          if (worldX >= MAP_RECT.x && worldX <= MAP_RECT.x + MAP_RECT.w && worldY >= MAP_RECT.y && worldY <= MAP_RECT.y + MAP_RECT.h) {
+            openFadingTaipeiMap();
+            return;
+          }
+
+          if (worldX >= CASTLE_RECT.x && worldX <= CASTLE_RECT.x + CASTLE_RECT.w && worldY >= CASTLE_RECT.y && worldY <= CASTLE_RECT.y + CASTLE_RECT.h) {
+            openSpellClassroom();
+            return;
+          }
+
+          for (let i = 0; i < SCENE_OBJECTS.length; i++) {
+            const obj = SCENE_OBJECTS[i];
+            if (worldX >= obj.x - 8 && worldX <= obj.x + obj.w + 8 && worldY >= obj.y - 8 && worldY <= obj.y + obj.h + 8) {
+              triggerSceneObjectInteraction(obj);
+              return;
+            }
+          }
+        }
+      });
+
+      const cancelSceneDrag = () => { isDraggingScene = false; scenePointerId = null; };
+      canvas.addEventListener("pointercancel", cancelSceneDrag);
+      canvas.addEventListener("lostpointercapture", cancelSceneDrag);
+
+      window.addEventListener("resize", updateViewportMetrics);
+      new ResizeObserver(updateViewportMetrics).observe(document.getElementById("scene-viewport"));
+    }
+
+    function panToZone(zone) {
+      const maxCam = Math.max(0, WORLD_W - viewW);
+      const zoneCenters = { window: 270, wall: 735, jukebox: 1065, center: 1465, showcase: 1910, arcade: 2265, map: 2760 };
+      const targetCenter = zoneCenters[zone] ?? 1465;
+      targetCameraX = Math.max(0, Math.min(maxCam, Math.round(targetCenter - viewW / 2)));
+      const slider = document.getElementById("scene-pan-slider");
+      if (slider) slider.value = String(Math.round(targetCameraX));
+      updateZoneLabelText(targetCenter);
+    }
+
+    /*************************************************************************
+     * 6. 華麗「神不吃甜點BAR」時代感標準字 Logo 動態繪製與玻璃門滑開動畫
+     *************************************************************************/
+    let logoShimmerTick = 0;
+
+    function drawIntroLogoFrame(tick = 0) {
+      const c = document.getElementById("intro-logo-canvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height;
+      logoShimmerTick = tick;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 2000s 街機雙層背板與抖動漸層
+      pxRect(ctx, 4, 6, W - 8, H - 12, "#120836");
+      pxDither(ctx, 8, 10, W - 16, H - 20, "#241463", "#006982", 2);
+      pxRect(ctx, 4, 6, W - 8, 3, "#ff85c1");
+      pxRect(ctx, 4, H - 9, W - 8, 3, "#00f0ff");
+      pxRect(ctx, 4, 6, 3, H - 12, "#ff85c1");
+      pxRect(ctx, W - 7, 6, 3, H - 12, "#00f0ff");
+
+      // 書封同款雙色星軌橢圓環
+      ctx.strokeStyle = "rgba(255, 158, 210, 0.65)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(W / 2, H / 2 - 4, 156, 44, -0.08, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 左側小切片蛋糕像素徽章
+      pxRect(ctx, 20, 22, 22, 16, "#2c1e78");
+      pxRect(ctx, 20, 26, 22, 3, "#ff6b9d");
+      pxRect(ctx, 20, 32, 22, 3, "#ff6b9d");
+      pxCircle(ctx, 26, 20, 3, "#ff1744");
+      pxRect(ctx, 33, 14, 2, 8, "#ff9ed2");
+      pxRect(ctx, 37, 15, 2, 7, "#ff9ed2");
+
+      // 3D 立體斜角標準字「神不吃甜點BAR」
+      ctx.font = "bold 36px 'DotGothic16', 'Noto Sans TC', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let d = 5; d >= 1; d--) {
+        ctx.fillStyle = d > 2 ? "#100529" : "#7b1fa2";
+        ctx.fillText("神不吃甜點BAR", W / 2 + d, H / 2 - 8 + d);
+      }
+
+      const textGrad = ctx.createLinearGradient(0, H / 2 - 28, 0, H / 2 + 12);
+      textGrad.addColorStop(0, "#ffffff");
+      textGrad.addColorStop(0.45, "#ffb8e0");
+      textGrad.addColorStop(0.55, "#ff4081");
+      textGrad.addColorStop(1, "#00f0ff");
+      ctx.fillStyle = textGrad;
+      ctx.fillText("神不吃甜點BAR", W / 2, H / 2 - 8);
+
+      // 動態流光掃描效果
+      const shineX = (logoShimmerTick * 4) % (W + 100) - 50;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(shineX, 12, 24, H - 24);
+      ctx.clip();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("神不吃甜點BAR", W / 2, H / 2 - 8);
+      ctx.restore();
+
+      // 底部副標膠囊
+      pxRect(ctx, W / 2 - 118, H - 32, 236, 17, "#1a0c45");
+      pxRect(ctx, W / 2 - 118, H - 32, 236, 1, "#00f0ff");
+      ctx.font = "11px 'DotGothic16', 'Noto Sans TC', monospace";
+      ctx.fillStyle = "#ffe6f5";
+      ctx.fillText("陳育律《神不吃甜點吧》像素甜點店", W / 2, H - 23);
+      pxStar(ctx, W / 2 - 110, H - 27, 2, "#ff9ed2");
+      pxStar(ctx, W / 2 + 110, H - 27, 2, "#00f0ff");
+
+    }
+
+    let lastIntroFrame = 0;
+    function animateIntroLogoCanvas(timestamp = 0) {
+      requestAnimationFrame(animateIntroLogoCanvas);
+      if (!appReady || doorOpened || document.hidden || document.getElementById("app-shell").inert) return;
+      const now = timestamp || performance.now();
+      if (now - lastIntroFrame < 110 || !introFrames.length) return;
+      lastIntroFrame = now;
+      const c = document.getElementById("intro-logo-canvas");
+      c.getContext("2d").drawImage(introFrames[Math.floor(now / 110) % introFrames.length], 0, 0);
+    }
+
+    function openGlassDoorsAndEnter() {
+      if (doorOpened) return;
+      doorOpened = true;
+      ensureAudioContext();
+      playDoorChimeSFX();
+      startJukeboxBGM();
+
+      const logoScreen = document.getElementById("logo-title-screen");
+      const doorsContainer = document.getElementById("entrance-doors-container");
+      logoScreen.classList.add("opacity-0", "pointer-events-none");
+
+      setTimeout(() => {
+        doorsContainer.classList.add("glass-doors-open");
+      }, 100);
+
+      setTimeout(() => {
+        doorsContainer.classList.add("hidden");
+        spawnSceneBubble(1465, 118, "「歡迎光臨神不吃甜點Bar！」");
+        renderQuestion("Q1");
+      }, 1150);
+    }
+
+    function replayEntranceDoors() {
+      playSelectSFX();
+      doorOpened = false;
+      isThinkingStandby = false;
+      document.getElementById("full-ending-overlay").classList.add("hidden");
+      document.getElementById("choices-panel").classList.add("hidden");
+      document.getElementById("deck-intro-placeholder").classList.remove("hidden");
+
+      const doorsContainer = document.getElementById("entrance-doors-container");
+      const logoScreen = document.getElementById("logo-title-screen");
+      doorsContainer.classList.remove("hidden", "glass-doors-open");
+      logoScreen.classList.remove("opacity-0", "pointer-events-none");
+      centerCameraImmediate();
+    }
+
+    /*************************************************************************
+     * 7. 問答迴圈與內用／外帶完整流程控制（含獨立包裝動畫 vs 物件直接得卡）
+     *************************************************************************/
+    let currentQuestionId = "Q1";
+    let q2PickedRandom = false;
+    let dineInSeatVar = "X1";
+    let dineInTypeVar = "Y1";
+    let currentCardCode = null;
+    let lastCardTriggerMode = "takeaway";
+    let cardOpenedFromCollection = false;
+    let collectionScrollLeft = 0;
+    let collectedCards = new Set();
+    let isThinkingStandby = false;
+    let isReplyTransitioning = false;
+    let typewriterTimer = null;
+    let packagingIntervalTimer = null;
+
+    // 問句與店員回覆一次顯示完整文字。
+    function startTypewriter(text) {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      typewriterTimer = null;
+      document.getElementById("dialogue-text").textContent = text;
+    }
+
+    function playClerkReplyThen(replyText, callback, delayMs = 680) {
+      isReplyTransitioning = true;
+      const grid = document.getElementById("choices-grid");
+      const rainbowBox = document.getElementById("single-line-rainbow-box");
+      grid.innerHTML = "";
+      grid.classList.add("hidden");
+      if (rainbowBox) rainbowBox.classList.remove("hidden");
+      startTypewriter(`「${replyText}」`);
+      setTimeout(() => {
+        isReplyTransitioning = false;
+        callback();
+      }, delayMs);
+    }
+
+    function enterThinkingStandbyMode() {
+      isThinkingStandby = true;
+      const grid = document.getElementById("choices-grid");
+      const rainbowBox = document.getElementById("single-line-rainbow-box");
+      grid.innerHTML = "";
+      grid.classList.add("hidden");
+      if (rainbowBox) rainbowBox.classList.remove("hidden");
+      startTypewriter("「好！有需要的話，歡迎來找我們！」");
+      updateHotspotTagsPosition();
+    }
+
+    function renderQuestion(qId) {
+      currentQuestionId = qId;
+      isThinkingStandby = false;
+      isReplyTransitioning = false;
+      const qData = QUESTIONS[qId];
+
+      document.getElementById("deck-intro-placeholder").classList.add("hidden");
+      document.getElementById("full-ending-overlay").classList.add("hidden");
+      document.getElementById("clerk-restart-hotspot").classList.add("hidden");
+      document.getElementById("choices-panel").classList.remove("hidden");
+
+      const rainbowBox = document.getElementById("single-line-rainbow-box");
+      if (rainbowBox) rainbowBox.classList.add("hidden");
+
+      startTypewriter(qData.questionText);
+
+      const grid = document.getElementById("choices-grid");
+      grid.classList.remove("hidden");
+      grid.innerHTML = "";
+      const colCount = qData.options.length === 3 ? 3 : 4;
+      grid.style.gridTemplateColumns = `repeat(${colCount}, minmax(0, 1fr))`;
+
+      qData.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-square-btn";
+        btn.onclick = () => handleOptionClick(opt.action);
+
+        btn.innerHTML = `
+          <span class="choice-letter-badge">${opt.letter}</span>
+          <div class="choice-icon-wrap">
+            <canvas width="96" height="96" class="choice-icon-canvas pixel-canvas"></canvas>
+          </div>
+          <div class="choice-label-bar">
+            <p class="choice-label-text">${opt.text}</p>
+          </div>
+        `;
+        draw96PixelIcon(btn.querySelector("canvas"), opt.icon);
+        grid.appendChild(btn);
+      });
+    }
+
+    function resolveDineInEnding(subVar) {
+      const key = `${dineInSeatVar}_${dineInTypeVar}_${subVar}`;
+      const cardCode = DINEIN_OUTCOME_MAP[key] || "S24";
+      triggerServingOrPackaging(cardCode, "dinein");
+    }
+
+    function handleOptionClick(action) {
+      if (isReplyTransitioning) return;
+      playSelectSFX();
+
+      switch (action) {
+        case "Q1_A":
+          playClerkReplyThen("太好了！", () => renderQuestion("Q6"));
+          break;
+        case "Q1_B":
+          q2PickedRandom = false;
+          playClerkReplyThen("沒問題！", () => renderQuestion("Q2"));
+          break;
+        case "Q1_C":
+          enterThinkingStandbyMode();
+          break;
+
+        case "Q2_A":
+          q2PickedRandom = false;
+          playClerkReplyThen("真棒！", () => renderQuestion("Q3"));
+          break;
+        case "Q2_B":
+          q2PickedRandom = false;
+          playClerkReplyThen("好開心！", () => renderQuestion("Q4"));
+          break;
+        case "Q2_C":
+          q2PickedRandom = false;
+          playClerkReplyThen("耶！", () => renderQuestion("Q5"));
+          break;
+        case "Q2_D": {
+          q2PickedRandom = true;
+          const pool = ["Q3", "Q4", "Q5"];
+          renderQuestion(pool[Math.floor(Math.random() * pool.length)]);
+          break;
+        }
+
+        case "Q3_RANDOM": {
+          if (q2PickedRandom) triggerServingOrPackaging("S28", "takeaway");
+          else {
+            const pool = ["S02", "S01", "S40"];
+            triggerServingOrPackaging(pool[Math.floor(Math.random() * pool.length)], "takeaway");
+          }
+          break;
+        }
+        case "Q4_RANDOM": {
+          if (q2PickedRandom) triggerServingOrPackaging("S28", "takeaway");
+          else {
+            const pool = ["S41", "S22", "S48"];
+            triggerServingOrPackaging(pool[Math.floor(Math.random() * pool.length)], "takeaway");
+          }
+          break;
+        }
+        case "Q5_RANDOM": {
+          if (q2PickedRandom) triggerServingOrPackaging("S28", "takeaway");
+          else {
+            const pool = ["S16", "S44", "S25"];
+            triggerServingOrPackaging(pool[Math.floor(Math.random() * pool.length)], "takeaway");
+          }
+          break;
+        }
+
+        case "Q6_A":
+          dineInSeatVar = "X1";
+          playClerkReplyThen("這邊請⋯⋯", () => { panToZone("window"); renderQuestion("Q7"); });
+          break;
+        case "Q6_B":
+          dineInSeatVar = "X2";
+          playClerkReplyThen("這邊請⋯⋯", () => { panToZone("wall"); renderQuestion("Q7"); });
+          break;
+        case "Q6_C":
+          dineInSeatVar = "X3";
+          playClerkReplyThen("這邊請⋯⋯", () => { panToZone("arcade"); renderQuestion("Q7"); });
+          break;
+        case "Q6_D": {
+          const seats = [{ v: "X1", z: "window" }, { v: "X2", z: "wall" }, { v: "X3", z: "arcade" }];
+          const picked = seats[Math.floor(Math.random() * seats.length)];
+          dineInSeatVar = picked.v;
+          playClerkReplyThen("這邊請⋯⋯", () => { panToZone(picked.z); renderQuestion("Q7"); });
+          break;
+        }
+
+        case "Q7_A":
+          dineInTypeVar = "Y1";
+          playClerkReplyThen("明白！", () => renderQuestion("Q8"));
+          break;
+        case "Q7_B":
+          dineInTypeVar = "Y2";
+          playClerkReplyThen("好！", () => renderQuestion("Q9"));
+          break;
+        case "Q7_C":
+          dineInTypeVar = "Y3";
+          playClerkReplyThen("嗯⋯⋯", () => renderQuestion("Q10"));
+          break;
+        case "Q7_D":
+          playClerkReplyThen("被你發現隱藏菜單「玉子燒」了呢！", () => {
+            triggerServingOrPackaging("S39", "dinein");
+          }, 1150);
+          break;
+
+        case "Q8_A":
+          playClerkReplyThen("好呀～", () => resolveDineInEnding("Z1"));
+          break;
+        case "Q8_B":
+          playClerkReplyThen("好喔！", () => resolveDineInEnding("Z2"));
+          break;
+        case "Q8_C":
+          playClerkReplyThen("Sure！", () => resolveDineInEnding("Z3"));
+          break;
+        case "Q8_D": {
+          const zPool = ["Z1", "Z2", "Z3"];
+          playClerkReplyThen("好的。", () => resolveDineInEnding(zPool[Math.floor(Math.random() * 3)]));
+          break;
+        }
+
+        case "Q9_A":
+          playClerkReplyThen("好哩～", () => resolveDineInEnding("W1"));
+          break;
+        case "Q9_B":
+          playClerkReplyThen("好哇！", () => resolveDineInEnding("W2"));
+          break;
+        case "Q9_C":
+          playClerkReplyThen("Yay！", () => resolveDineInEnding("W3"));
+          break;
+        case "Q9_D": {
+          const wPool = ["W1", "W2", "W3"];
+          playClerkReplyThen("好的。", () => resolveDineInEnding(wPool[Math.floor(Math.random() * 3)]));
+          break;
+        }
+
+        case "Q10_A":
+          playClerkReplyThen("好！！", () => resolveDineInEnding("V1"));
+          break;
+        case "Q10_B":
+          playClerkReplyThen("是！！", () => resolveDineInEnding("V2"));
+          break;
+        case "Q10_C":
+          playClerkReplyThen("嗯！！", () => resolveDineInEnding("V3"));
+          break;
+        case "Q10_D": {
+          const vPool = ["V1", "V2", "V3"];
+          playClerkReplyThen("好的。", () => resolveDineInEnding(vPool[Math.floor(Math.random() * 3)]));
+          break;
+        }
+
+        default:
+          if (action.startsWith("END_TAKEAWAY_")) {
+            triggerServingOrPackaging(action.replace("END_TAKEAWAY_", ""), "takeaway");
+          }
+          break;
+      }
+    }
+
+    // 獨立經過的「這邊幫您包裝一下喔！」或「久等了，為您送上餐點！」等待動畫（絕不與結果卡片同時出現）
+    function triggerServingOrPackaging(cardCode, mode = "takeaway") {
+      currentCardCode = cardCode;
+      lastCardTriggerMode = mode;
+      if (packagingIntervalTimer) clearInterval(packagingIntervalTimer);
+
+      const overlay = document.getElementById("full-ending-overlay");
+      const packPanel = document.getElementById("packaging-panel");
+      const resPanel = document.getElementById("result-panel");
+
+      // 確保只有包裝面板獨立出現，結果面板完全隱藏
+      overlay.classList.remove("hidden");
+      resPanel.classList.add("hidden");
+      packPanel.classList.remove("hidden");
+
+      const titleEl = document.getElementById("packaging-title-text");
+      const subEl = document.getElementById("packaging-sub-text");
+      const animCanvas = document.getElementById("packaging-anim-canvas");
+
+      if (mode === "dinein") {
+        draw96PixelIcon(animCanvas, "dinein");
+        titleEl.textContent = "「久等了，為您送上餐點！」";
+        subEl.textContent = "店員端著精緻銀托盤走近您的座位，盤邊附上了一張篇章小卡片⋯⋯";
+      } else {
+        draw96PixelIcon(animCanvas, "takeaway");
+        titleEl.textContent = "「這邊幫您包裝一下喔！」";
+        subEl.textContent = "店員正為您繫上粉紫緞帶，並將一張小卡片放進紙袋⋯⋯";
+      }
+
+      const bar = document.getElementById("packaging-progress-bar");
+      bar.style.width = "0%";
+      let progress = 0;
+
+      packagingIntervalTimer = setInterval(() => {
+        progress += 25;
+        bar.style.width = `${Math.min(progress, 100)}%`;
+        if (sfxEnabled) playWarmTone(440 + progress * 3.5, 0.05, "triangle", 0.02);
+
+        if (progress >= 100) {
+          clearInterval(packagingIntervalTimer);
+          packagingIntervalTimer = null;
+          setTimeout(() => {
+            // 先關閉包裝面板，再獨立顯示結果與小卡片
+            packPanel.classList.add("hidden");
+            showCardEnding(cardCode, mode);
+          }, 260);
+        }
+      }, 280);
+    }
+
+    // 從店內物件或貓咪獲得卡片：完全不經過「幫您包裝一下喔！」過程，直接顯示卡片
+    function showObjectDiscoveryCard(cardCode, objectLabel) {
+      if (packagingIntervalTimer) {
+        clearInterval(packagingIntervalTimer);
+        packagingIntervalTimer = null;
+      }
+      showCardEnding(cardCode, "object", objectLabel);
+    }
+
+    function showCardEnding(cardCode, mode = "takeaway", customLabel = "", source = "scene") {
+      currentCardCode = cardCode;
+      lastCardTriggerMode = mode;
+      cardOpenedFromCollection = source === "collection";
+      const card = CARD_DATA[cardCode];
+      if (!card) return;
+
+      collectedCards.add(cardCode);
+      try {
+        localStorage.setItem("nst_collected_cards", JSON.stringify(Array.from(collectedCards)));
+      } catch (e) {}
+      updateCollectionCount();
+
+      playFanfareSFX();
+
+      const overlay = document.getElementById("full-ending-overlay");
+      const packPanel = document.getElementById("packaging-panel");
+      const resPanel = document.getElementById("result-panel");
+
+      overlay.classList.remove("hidden");
+      packPanel.classList.add("hidden");
+      resPanel.classList.remove("hidden");
+
+      const carrierBox = document.getElementById("result-carrier-box");
+      const plusSign = document.getElementById("result-plus-sign");
+      const headlineEl = document.getElementById("result-headline-text");
+      const returnBtnLabel = document.getElementById("return-btn-label");
+
+      headlineEl.classList.add("hidden");
+      returnBtnLabel.textContent = cardOpenedFromCollection ? "回到收集冊" : "回到神不吃甜點 Bar";
+
+      if (mode === "object") {
+        carrierBox.classList.add("hidden");
+        plusSign.classList.add("hidden");
+      } else {
+        carrierBox.classList.remove("hidden");
+        plusSign.classList.remove("hidden");
+        draw96PixelIcon(document.getElementById("result-bag-canvas"), mode === "dinein" ? "dinein" : "takeaway");
+        document.getElementById("result-carrier-label").textContent = mode === "dinein" ? "內用銀托盤" : "外帶紙袋";
+      }
+
+      draw96PixelIcon(document.getElementById("result-dessert-canvas"), card.iconKey);
+      document.getElementById("result-dessert-name").textContent = card.dessert;
+
+      document.getElementById("card-code-badge").textContent = card.code;
+      document.getElementById("card-dessert-tag").textContent = card.dessert;
+      document.getElementById("card-essay-title").textContent = `〈${card.title}〉`;
+      document.getElementById("card-excerpt-text").textContent = card.excerpt;
+    }
+
+    function closeCardOverlayAndContinue() {
+      playSelectSFX();
+      document.getElementById("full-ending-overlay").classList.add("hidden");
+      if (cardOpenedFromCollection) {
+        cardOpenedFromCollection = false;
+        openCollectionModal(true);
+        return;
+      }
+      if (lastCardTriggerMode !== "object") {
+        q2PickedRandom = false;
+        isThinkingStandby = false;
+        centerCameraSmooth();
+        renderQuestion("Q1");
+      }
+    }
+
+    /*************************************************************************
+     * 8. 儲存散文小卡圖片與彈窗管理
+     *************************************************************************/
+    function downloadProseCardImage() {
+      if (!currentCardCode || !CARD_DATA[currentCardCode]) return;
+      playSelectSFX();
+      const card = CARD_DATA[currentCardCode];
+      const outCanvas = document.createElement("canvas");
+      const W = 720;
+      const measureCtx = outCanvas.getContext("2d");
+      measureCtx.font = "21px 'Noto Serif TC', serif";
+      const lines = [];
+      let currentLine = "";
+      for (const char of card.excerpt) {
+        if (char === "\n") {
+          lines.push(currentLine);
+          currentLine = "";
+        } else if (currentLine && measureCtx.measureText(currentLine + char).width > W - 124) {
+          lines.push(currentLine);
+          currentLine = char;
+        } else {
+          currentLine += char;
+        }
+      }
+      if (currentLine || !lines.length) lines.push(currentLine);
+      const lineHeight = 32;
+      const H = Math.max(360, 244 + lines.length * lineHeight);
+      outCanvas.width = W;
+      outCanvas.height = H;
+      const ctx = outCanvas.getContext("2d");
+
+      // 漸層紙張底色與雙層邊框
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#fff8fc");
+      bgGrad.addColorStop(0.55, "#f4eaff");
+      bgGrad.addColorStop(1, "#e8f5ff");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#ff85c1";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, W - 24, H - 24);
+      ctx.strokeStyle = "#4a1c8c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(22, 22, W - 44, H - 44);
+
+      // 頂部編號徽章與標題列
+      ctx.fillStyle = "#4a1c8c";
+      ctx.fillRect(42, 34, 58, 26);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 16px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(card.code, 71, 52);
+
+      ctx.fillStyle = "#5e358c";
+      ctx.font = "bold 15px 'Noto Serif TC', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(card.dessert, 116, 52, 340);
+
+      ctx.fillStyle = "#8e5ec4";
+      ctx.font = "bold 14px 'Noto Serif TC', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("神不吃甜點Bar・散文摘句", W - 42, 52);
+
+      ctx.strokeStyle = "#d4b2ff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(42, 78);
+      ctx.lineTo(W - 42, 78);
+      ctx.stroke();
+
+      // 繪製篇章標題
+      ctx.fillStyle = "#24134a";
+      ctx.font = "bold 28px 'Noto Serif TC', serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`〈${card.title}〉`, 42, 118);
+
+      // 扁式小卡：依摘句長度調整高度，文字在內文區垂直置中。
+      const quoteTop = 148;
+      const quoteBottom = H - 88;
+      const textHeight = lines.length * lineHeight;
+      const textTop = quoteTop + (quoteBottom - quoteTop - textHeight) / 2;
+      ctx.fillStyle = "#e040fb";
+      ctx.fillRect(42, textTop + 4, 5, Math.max(24, textHeight - 8));
+
+      ctx.fillStyle = "#2d1a54";
+      ctx.font = "21px 'Noto Serif TC', serif";
+      ctx.textBaseline = "middle";
+      lines.forEach((line, i) => ctx.fillText(line, 62, textTop + lineHeight * (i + .5)));
+      ctx.textBaseline = "alphabetic";
+
+      // 底部出處署名
+      ctx.strokeStyle = "#e5d1ff";
+      ctx.beginPath();
+      ctx.moveTo(42, H - 72);
+      ctx.lineTo(W - 42, H - 72);
+      ctx.stroke();
+
+      ctx.fillStyle = "#6a4499";
+      ctx.font = "bold 16px 'Noto Serif TC', serif";
+      ctx.textAlign = "left";
+      ctx.fillText("—— 摘自 陳育律《神不吃甜點吧》", 42, H - 42);
+
+      const imageURL = outCanvas.toDataURL("image/png");
+      document.getElementById("card-save-image").src = imageURL;
+      document.getElementById("card-save-modal").classList.remove("hidden");
+      try {
+        const link = document.createElement("a");
+        link.download = `神不吃甜點吧_${card.code}_${card.title}.png`;
+        link.href = imageURL;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {}
+    }
+
+    function closeCardSaveModal() {
+      document.getElementById("card-save-modal").classList.add("hidden");
+    }
+
+    // 彈窗開啟時將鍵盤焦點留在最上層，關閉後回到原本的位置。
+    function initModalAccessibility() {
+      const modals = Array.from(document.querySelectorAll(".modal-backdrop"));
+      const previousFocus = new Map();
+      const closers = {
+        "book-modal": closeBookModal,
+        "collection-modal": closeCollectionModal,
+        "cat-roster-modal": closeCatRosterModal,
+        "full-ending-overlay": () => {
+          if (!document.getElementById("result-panel").classList.contains("hidden")) closeCardOverlayAndContinue();
+        },
+        "card-save-modal": closeCardSaveModal
+      };
+      const visibleModals = () => modals.filter(m => !m.classList.contains("hidden"))
+        .sort((a, b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex));
+      const focusable = modal => Array.from(modal.querySelectorAll("button:not(:disabled), a[href], input, [tabindex='0']"))
+        .filter(el => el.getClientRects().length > 0);
+      modals.forEach(modal => {
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("tabindex", "-1");
+        modal.setAttribute("aria-label", ({"book-modal":"散文集書訊","collection-modal":"散文小卡收集冊","cat-roster-modal":"貓咪名冊","full-ending-overlay":"餐點與散文小卡","card-save-modal":"儲存小卡圖片"})[modal.id]);
+        new MutationObserver(() => {
+          const visible = visibleModals();
+          const top = visible[visible.length - 1];
+          document.getElementById("app-shell").inert = visible.length > 0;
+          modals.forEach(m => {
+            m.inert = m !== top;
+            m.setAttribute("aria-hidden", String(m !== top));
+            m.setAttribute("aria-modal", String(m === top));
+          });
+          if (!modal.classList.contains("hidden")) {
+            previousFocus.set(modal, document.activeElement);
+            (focusable(top)[0] || top).focus({preventScroll:true});
+          } else {
+            const previous = previousFocus.get(modal);
+            if (previous && previous.isConnected && previous.getClientRects().length) previous.focus({preventScroll:true});
+            else if (top) (focusable(top)[0] || top).focus({preventScroll:true});
+          }
+        }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+      });
+      document.addEventListener("keydown", e => {
+        const visible = visibleModals();
+        const top = visible[visible.length - 1];
+        if (!top) return;
+        if (e.key === "Escape") { e.preventDefault(); closers[top.id]?.(); }
+        if (e.key === "Tab") {
+          const targets = focusable(top);
+          const first = targets[0], last = targets[targets.length - 1];
+          if (!first) { e.preventDefault(); top.focus(); }
+          else if (e.shiftKey && (document.activeElement === first || document.activeElement === top)) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+    }
+
+    function openBookModal() {
+      playSelectSFX();
+      document.getElementById("book-modal").classList.remove("hidden");
+      document.getElementById("book-shop-links").scrollLeft = 0;
+      updateShelfNavigation("book-shop-links");
+    }
+    function closeBookModal() {
+      playSelectSFX();
+      document.getElementById("book-modal").classList.add("hidden");
+    }
+
+    function openCollectionModal(restorePosition = false) {
+      playSelectSFX();
+      const grid = document.getElementById("collection-grid");
+      grid.innerHTML = "";
+
+      Object.keys(CARD_DATA).forEach(code => {
+        const item = CARD_DATA[code];
+        const unlocked = collectedCards.has(code);
+        const div = document.createElement("button");
+        div.type = "button";
+        div.disabled = !unlocked;
+        div.className = `collection-card p-2.5 rounded-lg border flex items-center gap-2.5 ${
+          unlocked ? "bg-[#221459] border-[#ff85c1] cursor-pointer hover:bg-[#311d7a]" : "bg-[#120b30]/60 border-[#4a3578] opacity-60"
+        }`;
+        if (unlocked) {
+          div.onclick = () => {
+            collectionScrollLeft = grid.scrollLeft;
+            closeCollectionModal();
+            showCardEnding(code, "object", item.dessert, "collection");
+          };
+        }
+        div.innerHTML = `
+          <canvas width="96" height="96" class="w-10 h-10 pixel-canvas bg-[#140b38] rounded p-0.5 border border-[#7c4dff] flex-shrink-0"></canvas>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold text-[#ff9ed2]">${item.code}・${unlocked ? item.dessert : "未解鎖"}</div>
+            <div class="text-xs font-bold text-white truncate">${unlocked ? "〈" + item.title + "〉" : "？？？"}</div>
+          </div>
+        `;
+        draw96PixelIcon(div.querySelector("canvas"), unlocked ? item.iconKey : "mystery");
+        grid.appendChild(div);
+      });
+      document.getElementById("collection-modal").classList.remove("hidden");
+      grid.scrollLeft = restorePosition ? collectionScrollLeft : 0;
+      updateShelfNavigation("collection-grid");
+    }
+
+    function closeCollectionModal() {
+      playSelectSFX();
+      document.getElementById("collection-modal").classList.add("hidden");
+    }
+
+    function updateCollectionCount() {
+      const total = Object.keys(CARD_DATA).length;
+      document.getElementById("collection-count").textContent = `${collectedCards.size}/${total}`;
+    }
+
+    function openFadingTaipeiMap() {
+      playSelectSFX();
+      window.open("https://bit.ly/fading-taipei", "_blank");
+    }
+
+    function openSpellClassroom() {
+      playSelectSFX();
+      window.open("https://bit.ly/spell-classroom", "_blank");
+    }
+
+    function renderFallbackBookCover() {
+      const c = document.getElementById("book-fallback-svg");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 0, 320);
+      grad.addColorStop(0, "#1c236e");
+      grad.addColorStop(0.5, "#00839c");
+      grad.addColorStop(1, "#1c236e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 240, 320);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 26px serif";
+      ctx.fillText("神不吃甜點吧", 36, 75);
+      ctx.fillStyle = "#ff85c1";
+      ctx.fillRect(60, 130, 120, 75);
+    }
+
+    function loadSavedState() {
+      try {
+        const saved = localStorage.getItem("nst_collected_cards");
+        if (saved) {
+          const codes = JSON.parse(saved);
+          if (Array.isArray(codes)) codes.forEach(c => { if (CARD_DATA[c]) collectedCards.add(c); });
+        }
+      } catch (e) {}
+      updateCollectionCount();
+      try {
+        const savedCats = JSON.parse(localStorage.getItem("nst_met_cats") || "[]");
+        if (Array.isArray(savedCats)) savedCats.forEach(id => { if (SHOP_CATS.some(c => c.id === id)) metCats.add(id); });
+      } catch (e) {}
+      if (collectedCards.has("S34")) metCats.add("cat1");
+      if (collectedCards.has("S46")) metCats.add("cat2");
+      updateCatRosterCount();
+    }
+
+    const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    function setLoadingProgress(percent, text) {
+      document.getElementById("loading-progress").style.width = `${percent}%`;
+      document.querySelector("#loading-screen [role='progressbar']").setAttribute("aria-valuenow", String(percent));
+      document.getElementById("loading-stage").textContent = text;
+    }
+
+    async function initializeShop() {
+      const startedAt = performance.now();
+      await nextPaint();
+      initModalAccessibility();
+      new ResizeObserver(() => updateShelfNavigation("book-shop-links")).observe(document.getElementById("book-shop-links"));
+      loadSavedState();
+      updateViewportMetrics();
+      renderFallbackBookCover();
+      initScenePanAndClickEvents();
+      centerCameraImmediate();
+      try {
+        setLoadingProgress(8, "正在準備字體與小卡⋯⋯");
+        if (document.fonts) Promise.allSettled([
+            document.fonts.load("16px 'DotGothic16'", "神不吃甜點吧內用外帶窗邊遊戲書訊"),
+            document.fonts.load("500 16px 'Noto Serif TC'", "神不吃甜點吧")
+        ]);
+        const response = await fetch("assets/preload/manifest.json", {cache:"no-cache"});
+        if (!response.ok) throw new Error("Scene manifest could not load");
+        const assets = await response.json();
+        const memory = navigator.deviceMemory;
+        const frameCount = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : memory && memory <= 2 ? 4 : memory ? 8 : 6;
+        const worldPaths = assets.world.slice(0, frameCount);
+        const introPaths = assets.intro.slice(0, frameCount);
+        const paths = [assets.iconAtlas, ...worldPaths, ...introPaths];
+        let loaded = 0;
+        const images = await Promise.all(paths.map(async path => {
+          const image = new Image();
+          image.decoding = "async";
+          await new Promise((resolve, reject) => { image.onload=resolve; image.onerror=reject; image.src=path; });
+          if (image.decode) await image.decode();
+          setLoadingProgress(15 + Math.round(++loaded / paths.length * 83), "正在點亮店裡的霓虹⋯⋯");
+          return image;
+        }));
+        Object.entries(assets.icons).forEach(([key, [x, y]]) => iconCache.set(key, {image:images[0], x, y}));
+        worldFrames.push(...images.slice(1, 1 + worldPaths.length));
+        introFrames.push(...images.slice(1 + worldPaths.length));
+        offscreenWorldCanvas.width = offscreenWorldCanvas.height = 1;
+        document.getElementById("app-shell").dataset.cachedFrames = String(worldFrames.length);
+        document.getElementById("app-shell").dataset.bootMs = String(Math.round(performance.now() - startedAt));
+        setLoadingProgress(100, "甜點準備好了，歡迎光臨！");
+        await nextPaint();
+        appReady = true;
+        document.getElementById("app-shell").inert = false;
+        document.getElementById("bar-page").classList.remove("app-booting");
+        document.getElementById("loading-screen").classList.add("hidden");
+        renderShopScene();
+        animateIntroLogoCanvas();
+        const preloadBook = () => {
+          const book = new Image();
+          book.src = document.querySelector("#book-modal img").src;
+          if (book.decode) book.decode().catch(() => {});
+        };
+        if (window.requestIdleCallback) requestIdleCallback(preloadBook, {timeout:2000});
+        else setTimeout(preloadBook, 1200);
+      } catch (error) {
+        document.getElementById("loading-stage").textContent = "載入遇到問題，請重新整理再試一次。";
+        const retry = document.createElement("button");
+        retry.className = "pixel-btn-primary px-4 py-2 text-sm";
+        retry.textContent = "重新載入";
+        retry.onclick = () => location.reload();
+        document.querySelector(".loading-card").appendChild(retry);
+        console.error("Shop initialization failed", error);
+      }
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeShop, {once:true});
+    else initializeShop();
+  </script>
+</body>
+</html>
